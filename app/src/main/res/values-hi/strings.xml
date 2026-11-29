@@ -1,6 +1,6 @@
 <resources>
     <string name="nav_home">होम</string><string name="nav_popular">इस सर्वर पर</string><string name="nav_sepia">Sepia खोज</string><string name="nav_subscriptions">सदस्यताएँ</string><string name="nav_channels">चैनल</string><string name="nav_recommendations">सुझाव</string><string name="nav_instances">सर्वर</string><string name="nav_history">इतिहास</string><string name="nav_favorites">पसंदीदा</string><string name="nav_settings">सेटिंग</string><string name="nav_live">अभी लाइव</string>
-    <string name="live_now_title">अभी लाइव</string><string name="live_recent_title">पिछले 24 घंटों में समाप्त</string><string name="live_empty">अनुक्रमित PeerTube नेटवर्क में कोई लाइव या हाल ही में समाप्त हुआ प्रसारण नहीं मिला।</string><string name="cancel">रद्द करें</string><string name="connect">कनेक्ट करें</string>
+<string name="live_recent_title">पिछले 24 घंटों में समाप्त</string><string name="live_empty">अनुक्रमित PeerTube नेटवर्क में कोई लाइव या हाल ही में समाप्त हुआ प्रसारण नहीं मिला।</string><string name="cancel">रद्द करें</string><string name="connect">कनेक्ट करें</string>
     <string name="settings_clear_history">देखने का इतिहास मिटाएँ</string><string name="history_clear_period_title">समय अवधि के अनुसार इतिहास मिटाएँ</string><string name="history_clear_period_action">चुनी गई अवधि हटाएँ</string><string name="history_clear_period_confirm">पिछले %1$s का इतिहास हटाएँ? इसे वापस नहीं किया जा सकता।</string><string name="history_period_1">1 घंटा</string><string name="history_period_2">2 घंटे</string><string name="history_period_3">3 घंटे</string><string name="history_period_6">6 घंटे</string><string name="history_period_24">1 दिन</string><string name="history_clear_confirm_title">इतिहास मिटाएँ?</string><string name="history_clear_confirm_message">सभी वीडियो इतिहास से हटा दिए जाएँगे। इसे वापस नहीं किया जा सकता।</string><string name="history_clear_confirm_action">इतिहास मिटाएँ</string>
     <string name="settings_player">प्लेयर</string><string name="after_video_next_channel">चैनल का अगला वीडियो चलाएँ</string><string name="player_buffer_size">वीडियो बफ़र</string><string name="buffer_small">छोटा</string><string name="buffer_medium">मध्यम</string><string name="buffer_large">बड़ा</string><string name="buffer_largest">सबसे बड़ा</string><string name="after_video_action_title">वीडियो समाप्त होने पर</string><string name="after_video_repeat">वीडियो दोहराएँ</string><string name="after_video_finish">अनुभाग पर लौटें</string><string name="after_video_next">अनुभाग का अगला वीडियो चलाएँ</string><string name="player_show_subscribe">सदस्यता बटन दिखाएँ</string><string name="player_overlay_duration">शीर्षक, चैनल, तारीख और बटन दिखाने की अवधि</string><string name="player_duration_3">3 सेकंड</string><string name="player_duration_5">5 सेकंड</string><string name="player_duration_10">10 सेकंड</string><string name="player_clock_show">प्लेयर में वर्तमान समय दिखाएँ</string><string name="player_clock_position">घड़ी की स्थिति</string><string name="player_clock_top_left">ऊपर बायाँ</string><string name="player_clock_top_right">ऊपर दायाँ</string><string name="player_clock_size">घड़ी का आकार</string><string name="player_clock_small">छोटा</string><string name="player_clock_medium">मध्यम</string><string name="player_clock_large">बड़ा</string><string name="player_clock_backdrop">घड़ी की पृष्ठभूमि का अँधेरा</string><string name="player_clock_backdrop_none">कोई नहीं</string><string name="player_clock_backdrop_light">हल्का</string><string name="player_clock_backdrop_strong">गहरा</string><string name="player_resume_title">वीडियो दोबारा खोलने पर</string><string name="player_resume_start">शुरुआत से चलाएँ</string><string name="player_resume_saved">सहेजी गई जगह से जारी रखें</string><string name="player_volume">आवाज़</string><string name="player_seek_step">बाएँ/दाएँ खोज अंतराल</string><string name="seconds_short">से.</string>
     <string name="exit_mode_title">ऐप से बाहर निकलें</string><string name="exit_mode_none">बाहर न निकलें</string><string name="exit_mode_double">वापस दो बार दबाएँ</string><string name="exit_mode_single">वापस एक बार दबाएँ</string><string name="exit_double_prompt">बाहर निकलने के लिए फिर से वापस दबाएँ</string>
@@ -231,9 +231,9 @@
     <string name="recommendations_basis_history">देखने का इतिहास</string>
     <string name="recommendations_basis_subscriptions">सदस्यताएँ</string>
     <string name="recommendations_basis_both">इतिहास और सदस्यताएँ</string>
-    <string name="recommendations_language">सुझाए गए वीडियो की भाषा</string>
-    <string name="recommendations_language_auto">स्वचालित (सिस्टम क्षेत्र की भाषा)</string>
-    <string name="recommendations_language_country">देश की भाषा</string>
+    
+    
+    
     <string name="translation_settings_title">अनुवाद</string>
     <string name="translate_video_metadata">वीडियो कार्ड और जानकारी का अनुवाद करें</string>
     <string name="subtitle_translation_default">उपशीर्षक का डिफ़ॉल्ट रूप से अनुवाद करें</string>
@@ -365,10 +365,10 @@
     <string name="search_method_move_up">ऊपर ले जाएँ</string>
     <string name="search_method_move_down">नीचे ले जाएँ</string>
     <string name="discovery_refresh_days">%1$d दिन</string>
-    <string name="home_languages">होम पर वीडियो की भाषा</string>
+    <string name="home_languages">वीडियो की भाषा</string>
     <string name="home_languages_any">कोई भी भाषा</string>
     <string name="home_languages_interface">इंटरफ़ेस जैसी</string>
-    <string name="home_languages_hint">इन भाषाओं के वीडियो पहले दिखते हैं। सर्वर पर कम हों तो होम दूसरे वीडियो से भरा जाता है।</string>
+    <string name="home_languages_hint">इन भाषाओं के वीडियो होम और सुझावों में पहले दिखते हैं, बाकी वीडियो सूची पूरी करते हैं।</string>
     <string name="home_interests_everywhere">सभी PeerTube सर्वरों पर खोजें</string>
     <string name="home_interests_everywhere_summary">Sepia Search से दूसरे सर्वरों के इन श्रेणियों के वीडियो जोड़ता है, हर सर्वर से अधिकतम तीन।</string>
     <string name="history_remove">इतिहास से हटाएँ</string>
@@ -381,4 +381,6 @@
     <string name="playlist_delete_synced">यह आपके PeerTube खाते से भी हट जाएगी।</string>
     <string name="playlist_empty">इस प्लेलिस्ट में अभी कोई वीडियो नहीं है। वीडियो के मेनू से जोड़ें।</string>
     <string name="playlist_missing">यह प्लेलिस्ट अब मौजूद नहीं है।</string>
+    <string name="player_section_videos">इस अनुभाग से और</string>
+    <string name="player_now_playing">अभी चल रहा है</string>
 </resources>

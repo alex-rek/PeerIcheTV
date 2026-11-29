@@ -1,6 +1,6 @@
 <resources>
     <string name="nav_home">الرئيسية</string><string name="nav_popular">على هذا الخادم</string><string name="nav_sepia">بحث Sepia</string><string name="nav_subscriptions">الاشتراكات</string><string name="nav_channels">القنوات</string><string name="nav_recommendations">التوصيات</string><string name="nav_instances">الخوادم</string><string name="nav_history">السجل</string><string name="nav_favorites">المفضلة</string><string name="nav_settings">الإعدادات</string><string name="nav_live">مباشر الآن</string>
-    <string name="live_now_title">بث مباشر الآن</string><string name="live_recent_title">انتهى خلال آخر 24 ساعة</string><string name="live_empty">لم يتم العثور على بث مباشر أو منتهٍ حديثًا في شبكة PeerTube المفهرسة.</string><string name="cancel">إلغاء</string><string name="connect">اتصال</string>
+<string name="live_recent_title">انتهى خلال آخر 24 ساعة</string><string name="live_empty">لم يتم العثور على بث مباشر أو منتهٍ حديثًا في شبكة PeerTube المفهرسة.</string><string name="cancel">إلغاء</string><string name="connect">اتصال</string>
     <string name="settings_clear_history">مسح سجل المشاهدة</string><string name="history_clear_period_title">مسح السجل حسب الفترة</string><string name="history_clear_period_action">حذف الفترة المحددة</string><string name="history_clear_period_confirm">حذف سجل آخر %1$s؟ لا يمكن التراجع عن هذا الإجراء.</string><string name="history_period_1">ساعة واحدة</string><string name="history_period_2">ساعتان</string><string name="history_period_3">3 ساعات</string><string name="history_period_6">6 ساعات</string><string name="history_period_24">يوم واحد</string><string name="history_clear_confirm_title">مسح سجل المشاهدة؟</string><string name="history_clear_confirm_message">ستتم إزالة جميع الفيديوهات من السجل. لا يمكن التراجع عن هذا الإجراء.</string><string name="history_clear_confirm_action">مسح السجل</string>
     <string name="settings_player">المشغل</string><string name="after_video_next_channel">تشغيل الفيديو التالي من القناة</string><string name="player_buffer_size">ذاكرة الفيديو المؤقتة</string><string name="buffer_small">صغيرة</string><string name="buffer_medium">متوسطة</string><string name="buffer_large">كبيرة</string><string name="buffer_largest">الأكبر</string><string name="after_video_action_title">بعد انتهاء الفيديو</string><string name="after_video_repeat">إعادة الفيديو</string><string name="after_video_finish">العودة إلى القسم</string><string name="after_video_next">تشغيل الفيديو التالي في القسم</string><string name="player_show_subscribe">إظهار زر الاشتراك</string><string name="player_overlay_duration">مدة إظهار العنوان والقناة والتاريخ والزر</string><string name="player_duration_3">3 ثوانٍ</string><string name="player_duration_5">5 ثوانٍ</string><string name="player_duration_10">10 ثوانٍ</string><string name="player_clock_show">إظهار الوقت الحالي في المشغل</string><string name="player_clock_position">موضع الساعة</string><string name="player_clock_top_left">أعلى اليسار</string><string name="player_clock_top_right">أعلى اليمين</string><string name="player_clock_size">حجم الساعة</string><string name="player_clock_small">صغيرة</string><string name="player_clock_medium">متوسطة</string><string name="player_clock_large">كبيرة</string><string name="player_clock_backdrop">تعتيم خلفية الساعة</string><string name="player_clock_backdrop_none">بدون</string><string name="player_clock_backdrop_light">خفيف</string><string name="player_clock_backdrop_strong">قوي</string><string name="player_resume_title">عند فتح الفيديو مجددًا</string><string name="player_resume_start">البدء من البداية</string><string name="player_resume_saved">المتابعة من الموضع المحفوظ</string><string name="player_volume">مستوى الصوت</string><string name="player_seek_step">فاصل التقديم/الترجيع</string><string name="seconds_short">ث</string>
     <string name="exit_mode_title">الخروج من التطبيق</string><string name="exit_mode_none">عدم الخروج</string><string name="exit_mode_double">اضغط رجوع مرتين</string><string name="exit_mode_single">اضغط رجوع مرة واحدة</string><string name="exit_double_prompt">اضغط رجوع مرة أخرى للخروج</string>
@@ -231,9 +231,9 @@
     <string name="recommendations_basis_history">سجل المشاهدة</string>
     <string name="recommendations_basis_subscriptions">الاشتراكات</string>
     <string name="recommendations_basis_both">السجل والاشتراكات</string>
-    <string name="recommendations_language">لغة الفيديوهات الموصى بها</string>
-    <string name="recommendations_language_auto">تلقائي (لغة منطقة النظام)</string>
-    <string name="recommendations_language_country">لغة البلد</string>
+    
+    
+    
     <string name="translation_settings_title">الترجمة</string>
     <string name="translate_video_metadata">ترجمة بطاقات الفيديو ومعلوماته</string>
     <string name="subtitle_translation_default">ترجمة النص المصاحب افتراضيًا</string>
@@ -365,10 +365,10 @@
     <string name="search_method_move_up">نقل لأعلى</string>
     <string name="search_method_move_down">نقل لأسفل</string>
     <string name="discovery_refresh_days">%1$d يوم</string>
-    <string name="home_languages">لغة الفيديوهات في الرئيسية</string>
+    <string name="home_languages">لغة الفيديو</string>
     <string name="home_languages_any">أي لغة</string>
     <string name="home_languages_interface">مثل لغة الواجهة</string>
-    <string name="home_languages_hint">تظهر الفيديوهات بهذه اللغات أولًا. إذا كان عددها قليلًا على الخادم، تُكمَل الرئيسية بفيديوهات أخرى.</string>
+    <string name="home_languages_hint">تظهر مقاطع الفيديو بهذه اللغات أولًا في الصفحة الرئيسية والتوصيات، وتكمل المقاطع الأخرى القائمة.</string>
     <string name="home_interests_everywhere">البحث في جميع خوادم PeerTube</string>
     <string name="home_interests_everywhere_summary">يضيف فيديوهات من هذه الفئات من خوادم أخرى عبر Sepia Search، ثلاثة على الأكثر من كل خادم.</string>
     <string name="history_remove">إزالة من السجل</string>
@@ -381,4 +381,6 @@
     <string name="playlist_delete_synced">ستُحذف أيضًا من حسابك على PeerTube.</string>
     <string name="playlist_empty">لا توجد فيديوهات في هذه القائمة بعد. أضفها من قائمة الفيديو.</string>
     <string name="playlist_missing">لم تعد قائمة التشغيل هذه موجودة.</string>
+    <string name="player_section_videos">المزيد من هذا القسم</string>
+    <string name="player_now_playing">قيد التشغيل</string>
 </resources>

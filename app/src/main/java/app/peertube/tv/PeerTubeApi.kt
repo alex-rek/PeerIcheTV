@@ -24,7 +24,13 @@ data class PlaybackQueueItem(
     val channelHost: String = "",
     val channelDisplayName: String? = null,
     val audioOnly: Boolean = false,
-    val liveStateId: Int? = null
+    val liveStateId: Int? = null,
+    // Card artwork for the player's row of section videos.
+    val thumbnailUrl: String? = null,
+    val thumbnailPath: String? = null,
+    val previewPath: String? = null,
+    val duration: Long = 0,
+    val nsfw: Boolean = false
 )
 @androidx.annotation.Keep
 data class LiveVideoSession(val startDate: String? = null, val endDate: String? = null)
@@ -150,7 +156,7 @@ interface PeerTubeConfigApi {
 }
 
 interface SepiaSearchApi {
-    @GET("api/v1/search/videos") suspend fun videos(@Query("search") search: String? = null, @Query("start") start: Int = 0, @Query("count") count: Int = 30, @Query("sort") sort: String? = null, @Query("categoryOneOf") categoryOneOf: Int? = null, @Query("durationMin") durationMin: Int? = null, @Query("durationMax") durationMax: Int? = null, @Query("isLive") isLive: Boolean? = null, @Query("includeScheduledLive") includeScheduledLive: Boolean? = null, @Query("languageOneOf[]") languageOneOf: String? = null, @Query("nsfw") nsfw: String? = null): VideoPage
+    @GET("api/v1/search/videos") suspend fun videos(@Query("search") search: String? = null, @Query("start") start: Int = 0, @Query("count") count: Int = 30, @Query("sort") sort: String? = null, @Query("categoryOneOf") categoryOneOf: Int? = null, @Query("durationMin") durationMin: Int? = null, @Query("durationMax") durationMax: Int? = null, @Query("isLive") isLive: Boolean? = null, @Query("includeScheduledLive") includeScheduledLive: Boolean? = null, @Query("languageOneOf[]") languageOneOf: List<String>? = null, @Query("nsfw") nsfw: String? = null): VideoPage
     /** Browses the whole index by category and language; Sepia Search accepts filters without a search term. */
     @GET("api/v1/search/videos") suspend fun browse(@Query("categoryOneOf") categoryOneOf: List<Int>, @Query("languageOneOf[]") languageOneOf: List<String>? = null, @Query("start") start: Int = 0, @Query("count") count: Int = 100, @Query("sort") sort: String = "-createdAt", @Query("nsfw") nsfw: String = "false", @Query("isLive") isLive: Boolean = false): VideoPage
 }

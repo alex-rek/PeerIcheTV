@@ -311,14 +311,10 @@ import java.util.Locale
         m.markVideoViewed(video.uuid)
         m.save()
         if (m.tab == "recommendations") m.loadRecommendations()
-        val channelName = video.channel?.name ?: video.account?.name
-        val channelHost = video.channel?.host ?: video.account?.host ?: video.host
-        val queueForPlayback = if (m.afterVideoAction == AfterVideoAction.NEXT_CHANNEL && !channelName.isNullOrBlank()) queue.filter {
-            (it.channel?.name ?: it.account?.name).equals(channelName, ignoreCase = true) &&
-                (it.channel?.host ?: it.account?.host ?: it.host).equals(channelHost, ignoreCase = true)
-        } else queue
+        // The whole section goes to the player: it shows the section as a row of cards, and picks the
+        // next video itself (the same channel only, for "next from the channel").
         val preferredHeight = defaultVideoHeight(context)
-        val playbackQueue = queueForPlayback.map { item ->
+        val playbackQueue = queue.map { item ->
             val host = item.channel?.host ?: item.account?.host ?: item.host
                 ?: item.sourceServer(m.server).removePrefix("https://").removePrefix("http://")
             PlaybackQueueItem(
@@ -332,7 +328,13 @@ import java.util.Locale
                 channelHost = host,
                 channelDisplayName = item.channel?.displayName ?: item.account?.displayName ?: item.channel?.name ?: item.account?.name,
                 audioOnly = item.isAudioOnlySource(),
-                liveStateId = item.state?.id
+                liveStateId = item.state?.id,
+                // Paths are relative to the server that listed the video, which the player does not know.
+                thumbnailUrl = item.thumbnailUrl ?: ApiFactory.image(m.server, item.thumbnailPath),
+                thumbnailPath = item.thumbnailPath,
+                previewPath = item.previewPath,
+                duration = item.duration,
+                nsfw = item.nsfw
             )
         }
         val queueIndex = playbackQueue.indexOfFirst { it.uuid == video.uuid }

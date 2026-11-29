@@ -193,7 +193,6 @@ class HomeModel : ViewModel() {
     var query by mutableStateOf("")
     var tab by mutableStateOf("home")
     var uiLanguage by mutableStateOf("auto")
-    var recommendationLanguage by mutableStateOf("country")
     var instances by mutableStateOf<List<PeerTubeInstance>>(emptyList())
     val sortedInstances: List<PeerTubeInstance>
         get() {
@@ -297,7 +296,6 @@ class HomeModel : ViewModel() {
         }
             ?.takeIf { it in setOf("never", "minute", "three_minutes", "half", "complete") } ?: "never"
         recommendationBasis = prefs?.getString("recommendationBasis", "history")?.takeIf { it in setOf("history", "subscriptions", "both") } ?: "history"
-        recommendationLanguage = prefs?.getString("recommendationLanguage", "country")?.takeIf { it == "country" || it in Locale.getISOLanguages() } ?: "country"
         watchedVideoIds.clear()
         runCatching { PeerTubeGson.instance.fromJson<List<String>>(prefs?.getString("watchedVideoIds", "[]"), object : TypeToken<List<String>>() {}.type).orEmpty().forEach { watchedVideoIds[it] = true } }
         excludedRecommendationIds.clear()
@@ -427,7 +425,7 @@ class HomeModel : ViewModel() {
             .putInt("playerOverlayDurationSeconds", playerOverlayDurationSeconds).putBoolean("showPlayerClock", showPlayerClock)
             .putString("playerClockPosition", playerClockPosition.key).putString("playerClockSize", playerClockSize.key).putString("playerClockBackdrop", playerClockBackdrop.key)
             .putBoolean("resumePlayback", resumePlayback).putString("watchedRecommendationThreshold", watchedRecommendationThreshold)
-            .putString("recommendationBasis", recommendationBasis).putString("recommendationLanguage", recommendationLanguage)
+            .putString("recommendationBasis", recommendationBasis).remove("recommendationLanguage")
             .putBoolean("peerSeekEnabled", peerSeekEnabled).putString("videoSortMode", videoSortMode).putBoolean("navigationSounds", navigationSounds)
             .putString("exitMode", exitMode).putInt("videoTitleLines", videoTitleLines).putFloat("tickerSpeed", tickerSpeed)
             .putFloat("contextMenuHoldSeconds", contextMenuHoldSeconds).putInt("seekStepSeconds", seekStepSeconds).putString("launchTab", launchTab)
@@ -474,10 +472,12 @@ class HomeModel : ViewModel() {
     /** The one rule for every feed: sensitive videos are listed only when included and not set to "Hide". */
     fun allowSensitive(): Boolean = searchSettings.includeSensitive && searchSettings.sensitiveDisplayMode != "hide"
     fun homeLanguages(): Set<String> = resolveHomeVideoLanguages(homeVideoLanguages, contentLanguage().orEmpty())
+    /** One video language setting for Home and Recommendations. */
     fun updateHomeVideoLanguages(value: List<String>) {
         homeVideoLanguages = value.distinct()
         save()
         reloadHome()
+        loadRecommendations()
     }
     fun updateHomeInterestsEverywhere(enabled: Boolean) {
         homeInterestsEverywhere = enabled
@@ -682,11 +682,6 @@ class HomeModel : ViewModel() {
     }
     fun updateRecommendationBasis(basis: String) {
         recommendationBasis = basis.takeIf { it in setOf("history", "subscriptions", "both") } ?: "history"
-        save()
-        loadRecommendations()
-    }
-    fun updateRecommendationLanguage(language: String) {
-        recommendationLanguage = language.takeIf { it == "country" || it in Locale.getISOLanguages() } ?: "country"
         save()
         loadRecommendations()
     }
@@ -1196,19 +1191,6 @@ class HomeModel : ViewModel() {
     }
     private fun message(id: Int, detail: String): String = appContext?.getString(id, detail) ?: detail
     private fun contentLanguage(): String? = (if (uiLanguage == "auto") java.util.Locale.getDefault().language else uiLanguage).substringBefore('-').takeIf { it.isNotBlank() && it != "auto" }
-    private fun recommendationContentLanguage(): String? {
-        if (recommendationLanguage != "country") return recommendationLanguage.substringBefore('-')
-        return when (searchCountryCode.uppercase(Locale.ROOT)) {
-            "RU" -> "ru"; "UA" -> "uk"; "BY" -> "be"; "KZ" -> "kk"; "AM" -> "hy"; "GE" -> "ka"
-            "DE", "AT" -> "de"; "FR" -> "fr"; "ES", "MX", "AR", "CL", "CO", "PE", "VE" -> "es"
-            "IT" -> "it"; "PT", "BR" -> "pt"; "NL" -> "nl"; "PL" -> "pl"; "CZ" -> "cs"
-            "SK" -> "sk"; "RO", "MD" -> "ro"; "GR" -> "el"; "TR" -> "tr"; "JP" -> "ja"
-            "KR" -> "ko"; "CN", "TW", "HK" -> "zh"; "IN" -> "hi"; "ID" -> "id"
-            "TH" -> "th"; "VN" -> "vi"; "IL" -> "he"; "SA", "EG", "AE" -> "ar"
-            "US", "GB", "CA", "AU", "NZ", "IE", "ZA", "NG", "PH", "SG" -> "en"
-            else -> null
-        }
-    }
     private fun countrySearchTerm(search: String): String {
         val countryName = runCatching { java.util.Locale("", searchCountryCode).getDisplayCountry(java.util.Locale.getDefault()) }.getOrDefault("")
         return if (countryName.isNotBlank()) "$search $countryName" else search
@@ -1316,7 +1298,7 @@ class HomeModel : ViewModel() {
                         // here makes exact English titles and UUID-like terms fail to match.
                         search = req.query, start = req.page * req.pageSize, count = req.pageSize, sort = req.sort.takeUnless { it == "availability" } ?: "-match",
                         categoryOneOf = req.category, durationMin = req.durationMin, durationMax = req.durationMax,
-                        isLive = if (req.liveOnly) true else null, languageOneOf = req.language,
+                        isLive = if (req.liveOnly) true else null, languageOneOf = req.language?.let(::listOf),
                         nsfw = if (req.includeSensitive) "both" else "false"
                     )
                     SearchBatch(result.data, result.total, if ((req.page + 1) * req.pageSize < result.total) req.page + 1 else null)
@@ -1547,8 +1529,11 @@ class HomeModel : ViewModel() {
                 val queries = recommendationQueries(watched)
                 if (queries.isEmpty()) { recommendations = emptyList(); return@launch }
                 val searchApi = ApiFactory.sepiaSearch()
+                // The search term stays as it is: a country name added to it only narrows the matches.
+                // Videos in the chosen languages come first, the others fill up the list (as on Home).
+                val languages = homeLanguages()
                 val candidates = queries.map { term -> async {
-                    runCatching { searchApi.videos(search = countrySearchTerm(term), count = 20, languageOneOf = recommendationContentLanguage(), nsfw = sensitiveContentFilter(allowSensitive())).data.withSensitivePolicy(allowSensitive()) }
+                    runCatching { languageFirstPage(languages, 20) { preferred -> searchApi.videos(search = term, count = 20, languageOneOf = preferred, nsfw = sensitiveContentFilter(allowSensitive())) }.data.withSensitivePolicy(allowSensitive()) }
                         .getOrDefault(emptyList())
                 } }.awaitAll().flatten()
                 recommendations = rankRecommendations(

@@ -131,11 +131,6 @@ internal fun SettingsDashboard(
         tag to locale.getDisplayName(locale)
     }
     val uiLocale = currentLocale()
-    val recommendationLanguageOptions = remember(uiLocale) {
-        listOf("country" to "") + Locale.getISOLanguages().distinct().map { code ->
-            code to Locale(code).getDisplayLanguage(uiLocale).takeIf(String::isNotBlank).orEmpty()
-        }.filter { it.second.isNotBlank() }.sortedBy { it.second.lowercase(uiLocale) }
-    }.map { (code, label) -> code to if (code == "country") stringResource(R.string.recommendations_language_country) else label }
     val translationTargetLanguage = interfaceSubtitleLanguage(model.uiLanguage)
     val subtitleTranslationOptions = listOf("auto" to stringResource(R.string.subtitle_translation_follow_interface, translationLanguageName(translationTargetLanguage))) +
         subtitleTranslationLanguageOptions().sortedBy { if (it.first == translationTargetLanguage) "" else it.second.lowercase(Locale.getDefault()) }
@@ -331,8 +326,13 @@ internal fun SettingsDashboard(
                                 OutlinedButton(onClick = { onSelectSubpage("country") }, modifier = Modifier.fillMaxWidth()) {
                                     Text(if (model.searchCountryCode.isBlank()) stringResource(R.string.country_default) else countryOptions.firstOrNull { it.first == model.searchCountryCode }?.second ?: model.searchCountryCode)
                                 }
-                                val recommendationLanguageLabel = if (model.recommendationLanguage == "country") stringResource(R.string.recommendations_language_country) else Locale.forLanguageTag(model.recommendationLanguage).getDisplayLanguage(currentLocale())
-                                SettingsChoice(stringResource(R.string.recommendations_language), recommendationLanguageLabel, recommendationLanguageOptions) { model.updateRecommendationLanguage(it) }
+                                Text(stringResource(R.string.home_languages), style = MaterialTheme.typography.titleMedium)
+                                val interfaceLabel = stringResource(R.string.home_languages_interface)
+                                val languagesSummary = if (model.homeVideoLanguages.isEmpty()) stringResource(R.string.home_languages_any)
+                                    else model.homeVideoLanguages.joinToString(", ") { if (it == INTERFACE_VIDEO_LANGUAGE) interfaceLabel else videoLanguageName(it) }
+                                OutlinedButton(onClick = { onSelectSubpage("home_languages") }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(languagesSummary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                }
                             }
                             "speech" -> SubtitleSpeechSettingsPanel(subtitleTranslationLanguage)
                             "subtitles" -> {
@@ -359,15 +359,6 @@ internal fun SettingsDashboard(
                                     "server" to stringResource(R.string.home_mode_server),
                                     "channel" to stringResource(R.string.home_mode_channel)
                                 )) { model.updateHomePageDisplayMode(it) }
-                                if (model.homePageDisplayMode != "channel") {
-                                    Text(stringResource(R.string.home_languages), style = MaterialTheme.typography.titleMedium)
-                                    val interfaceLabel = stringResource(R.string.home_languages_interface)
-                                    val languagesSummary = if (model.homeVideoLanguages.isEmpty()) stringResource(R.string.home_languages_any)
-                                        else model.homeVideoLanguages.joinToString(", ") { if (it == INTERFACE_VIDEO_LANGUAGE) interfaceLabel else videoLanguageName(it) }
-                                    OutlinedButton(onClick = { onSelectSubpage("home_languages") }, modifier = Modifier.fillMaxWidth()) {
-                                        Text(languagesSummary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                                    }
-                                }
                                 when (model.homePageDisplayMode) {
                                     "interests" -> {
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
