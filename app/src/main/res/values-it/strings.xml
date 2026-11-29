@@ -1,6 +1,6 @@
 <resources>
     <string name="nav_home">Home</string><string name="nav_popular">Su questo server</string><string name="nav_sepia">Ricerca Sepia</string><string name="nav_subscriptions">Iscrizioni</string><string name="nav_channels">Canali</string><string name="nav_recommendations">Consigliati</string><string name="nav_instances">Server</string><string name="nav_history">Cronologia</string><string name="nav_favorites">Preferiti</string><string name="nav_settings">Impostazioni</string><string name="nav_live">In diretta</string>
-    <string name="live_now_title">In diretta ora</string><string name="live_recent_title">Terminati nelle ultime 24 ore</string><string name="live_empty">Nessuna diretta attuale o terminata di recente è stata trovata nella rete PeerTube indicizzata.</string><string name="cancel">Annulla</string><string name="connect">Connetti</string>
+<string name="live_recent_title">Terminati nelle ultime 24 ore</string><string name="live_empty">Nessuna diretta attuale o terminata di recente è stata trovata nella rete PeerTube indicizzata.</string><string name="cancel">Annulla</string><string name="connect">Connetti</string>
     <string name="settings_clear_history">Cancella cronologia di visualizzazione</string><string name="history_clear_period_title">Cancella cronologia per periodo</string><string name="history_clear_period_action">Elimina il periodo selezionato</string><string name="history_clear_period_confirm">Eliminare la cronologia delle ultime %1$s? L’azione non può essere annullata.</string><string name="history_period_1">1 ora</string><string name="history_period_2">2 ore</string><string name="history_period_3">3 ore</string><string name="history_period_6">6 ore</string><string name="history_period_24">1 giorno</string><string name="history_clear_confirm_title">Cancellare la cronologia?</string><string name="history_clear_confirm_message">Tutti i video verranno rimossi dalla cronologia. L’azione non può essere annullata.</string><string name="history_clear_confirm_action">Cancella cronologia</string>
     <string name="settings_player">Lettore</string><string name="after_video_next_channel">Riproduci il prossimo video del canale</string><string name="player_buffer_size">Buffer video</string><string name="buffer_small">Piccolo</string><string name="buffer_medium">Medio</string><string name="buffer_large">Grande</string><string name="buffer_largest">Massimo</string><string name="after_video_action_title">Al termine del video</string><string name="after_video_repeat">Ripeti video</string><string name="after_video_finish">Torna alla sezione</string><string name="after_video_next">Riproduci il prossimo video della sezione</string><string name="player_show_subscribe">Mostra il pulsante Iscriviti</string><string name="player_overlay_duration">Mostra titolo, canale, data e pulsante per</string><string name="player_duration_3">3 secondi</string><string name="player_duration_5">5 secondi</string><string name="player_duration_10">10 secondi</string><string name="player_clock_show">Mostra l’ora corrente nel lettore</string><string name="player_clock_position">Posizione dell’orologio</string><string name="player_clock_top_left">Angolo in alto a sinistra</string><string name="player_clock_top_right">Angolo in alto a destra</string><string name="player_clock_size">Dimensione dell’orologio</string><string name="player_clock_small">Piccolo</string><string name="player_clock_medium">Medio</string><string name="player_clock_large">Grande</string><string name="player_clock_backdrop">Oscuramento dello sfondo dell’orologio</string><string name="player_clock_backdrop_none">Nessuno</string><string name="player_clock_backdrop_light">Leggero</string><string name="player_clock_backdrop_strong">Intenso</string><string name="player_resume_title">Quando riapri un video</string><string name="player_resume_start">Ricomincia dall’inizio</string><string name="player_resume_saved">Riprendi dalla posizione salvata</string><string name="player_volume">Volume</string><string name="player_seek_step">Intervallo di ricerca sinistra/destra</string><string name="seconds_short">s</string>
     <string name="exit_mode_title">Esci dall’applicazione</string><string name="exit_mode_none">Non uscire</string><string name="exit_mode_double">Premi Indietro due volte</string><string name="exit_mode_single">Premi Indietro una volta</string><string name="exit_double_prompt">Premi ancora Indietro per uscire</string>
@@ -231,9 +231,9 @@
     <string name="recommendations_basis_history">Cronologia visualizzazioni</string>
     <string name="recommendations_basis_subscriptions">Iscrizioni</string>
     <string name="recommendations_basis_both">Cronologia e iscrizioni</string>
-    <string name="recommendations_language">Lingua dei video consigliati</string>
-    <string name="recommendations_language_auto">Automatica (lingua della regione di sistema)</string>
-    <string name="recommendations_language_country">Lingua del paese</string>
+    
+    
+    
     <string name="translation_settings_title">Traduzione</string>
     <string name="translate_video_metadata">Traduci schede e informazioni dei video</string>
     <string name="subtitle_translation_default">Traduci i sottotitoli per impostazione predefinita</string>
@@ -365,10 +365,10 @@
     <string name="search_method_move_up">Sposta su</string>
     <string name="search_method_move_down">Sposta giù</string>
     <string name="discovery_refresh_days">%1$d gg</string>
-    <string name="home_languages">Lingua dei video nella Home</string>
+    <string name="home_languages">Lingua dei video</string>
     <string name="home_languages_any">Qualsiasi lingua</string>
     <string name="home_languages_interface">Come l’interfaccia</string>
-    <string name="home_languages_hint">I video in queste lingue vengono mostrati per primi. Se il server ne ha pochi, la Home viene completata con altri video.</string>
+    <string name="home_languages_hint">I video in queste lingue compaiono per primi nella Home e nei Consigliati; gli altri completano l’elenco.</string>
     <string name="home_interests_everywhere">Cerca su tutti i server PeerTube</string>
     <string name="home_interests_everywhere_summary">Aggiunge video di queste categorie da altri server tramite Sepia Search, al massimo tre per server.</string>
     <string name="history_remove">Rimuovi dalla cronologia</string>
@@ -381,4 +381,6 @@
     <string name="playlist_delete_synced">Verrà eliminata anche dal tuo account PeerTube.</string>
     <string name="playlist_empty">Ancora nessun video in questa playlist. Aggiungili dal menu di un video.</string>
     <string name="playlist_missing">Questa playlist non esiste più.</string>
+    <string name="player_section_videos">Altro da questa sezione</string>
+    <string name="player_now_playing">In riproduzione</string>
 </resources>

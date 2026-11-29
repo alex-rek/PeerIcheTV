@@ -65,7 +65,7 @@ import java.text.SimpleDateFormat
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-@Composable internal fun VideoGridCard(video: Video, server: String, progress: Float, favorite: Boolean, subscribed: Boolean, titleLines: Int, tickerSpeed: Float, onOpen: () -> Unit, onFavorite: () -> Unit, onSubscription: () -> Unit, onChannel: (String) -> Unit, setContextMenuTarget: (String, (() -> Unit)?, (() -> Unit)?, Boolean) -> Unit, holdSeconds: Float, onExcludeRecommendation: () -> Unit = {}, onMarkWatched: () -> Unit = {}, firstCardFocusRequester: FocusRequester? = null, upFocusRequester: FocusRequester? = null, preferredFocusRequester: FocusRequester? = null, preferredFocusVideoId: String? = null, isAtLeftBoundary: Boolean = false, onCardFocus: (Boolean) -> Unit = {}) {
+@Composable internal fun VideoGridCard(video: Video, server: String, progress: Float, favorite: Boolean, subscribed: Boolean, titleLines: Int, tickerSpeed: Float, onOpen: () -> Unit, onFavorite: () -> Unit, onSubscription: () -> Unit, onChannel: (String) -> Unit, setContextMenuTarget: (String, (() -> Unit)?, (() -> Unit)?, Boolean) -> Unit, holdSeconds: Float, onExcludeRecommendation: () -> Unit = {}, onMarkWatched: () -> Unit = {}, firstCardFocusRequester: FocusRequester? = null, upFocusRequester: FocusRequester? = null, preferredFocusRequester: FocusRequester? = null, preferredFocusVideoId: String? = null, isAtLeftBoundary: Boolean = false, onCardFocus: (Boolean) -> Unit = {}, statusLabel: String? = null, statusIsLive: Boolean = false) {
     var focused by remember { mutableStateOf(false) }
     var contextMenu by remember { mutableStateOf(false) }
     var suppressOpenAfterMenu by remember { mutableStateOf(false) }
@@ -93,7 +93,16 @@ import java.text.SimpleDateFormat
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, focusedElevation = if (focused) 8.dp else 1.dp)
         ) {
             Column {
-                VideoThumbnail(video, server, Modifier.fillMaxWidth().aspectRatio(16f / 9f), progress)
+                Box {
+                    VideoThumbnail(video, server, Modifier.fillMaxWidth().aspectRatio(16f / 9f), progress)
+                    // Live state badge ("On air" / "Upcoming") in the corner of the picture.
+                    if (!statusLabel.isNullOrBlank()) Text(
+                        statusLabel, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                            .background(if (statusIsLive) Color(0xFFD32F2F) else Color(0xCC000000), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
                 Column(Modifier.fillMaxWidth().height((titleLines * 23 + 80).dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     TranslatedVideoMetadataText(video.name, style = MaterialTheme.typography.titleMedium, maxLines = titleLines, minLines = titleLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = if (focused) Modifier.basicMarquee(velocity = 30.dp * tickerSpeed) else Modifier)
                     Text(video.channel?.displayName ?: video.account?.displayName ?: stringResource(R.string.channel_unknown), style = MaterialTheme.typography.bodySmall, color = if (focused) LocalPeerIcheTheme.current.focusedVideoForeground else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

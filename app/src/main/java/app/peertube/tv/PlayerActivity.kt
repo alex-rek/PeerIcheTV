@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -146,6 +148,36 @@ private fun isValidPeerTubeServer(value: String): Boolean {
     var subtitles by remember(initialUrl, uuid) { mutableStateOf<List<VideoCaption>>(emptyList()) }
     var videoDescription by remember(initialUrl, uuid) { mutableStateOf("") }
     var audioOnly by remember(initialUrl, uuid) { mutableStateOf(initialAudioOnly) }
+    fun playQueueItem(index: Int) {
+        val next = playbackQueue.getOrNull(index) ?: return
+        context.startActivity(Intent(context, PlayerActivity::class.java)
+            .putExtra("url", next.url)
+            .putExtra("audioOnly", next.audioOnly)
+            .putExtra("liveStateId", next.liveStateId ?: 0)
+            .putExtra("uuid", next.uuid)
+            .putExtra("server", next.server)
+            .putExtra("title", next.title)
+            .putExtra("views", next.views)
+            .putExtra("publishedAt", next.publishedAt)
+            .putExtra("channelName", next.channelName)
+            .putExtra("channelHost", next.channelHost)
+            .putExtra("channelDisplayName", next.channelDisplayName)
+            .putExtra("playbackQueue", queueJson)
+            .putExtra("queueIndex", index)
+            .putExtra("afterVideoAction", afterVideoAction.key)
+            .putExtra("playerOverlayDurationSeconds", playerOverlayDurationSeconds)
+            .putExtra("showPlayerClock", showPlayerClock)
+            .putExtra("playerClockPosition", playerClockPosition.key)
+            .putExtra("playerClockSize", playerClockSize.key)
+            .putExtra("playerClockBackdrop", playerClockBackdrop.key)
+            .putExtra("resumePlayback", resumePlayback)
+            .putExtra("seekStepSeconds", seekStepSeconds)
+            .putExtra("clock24Hour", clock24Hour)
+            .putExtra("bufferProfile", bufferProfile.key)
+            .putExtra("playerVolume", playerVolume)
+            .putExtra("watchedRecommendationThreshold", watchedRecommendationThreshold))
+        (context as? Activity)?.finish()
+    }
 
     LaunchedEffect(initialUrl, uuid, server) {
         if (uuid.isNullOrBlank() || server.isNullOrBlank()) {
@@ -226,38 +258,18 @@ private fun isValidPeerTubeServer(value: String): Boolean {
             bufferProfile = bufferProfile,
             playerVolume = playerVolume,
             watchedRecommendationThreshold = watchedRecommendationThreshold,
+            sectionQueue = playbackQueue,
+            sectionQueueIndex = queueIndex,
+            onPlayQueueItem = ::playQueueItem,
             onVideoEnded = {
-                val nextIndex = queueIndex + 1
-                if (afterVideoAction.continuesQueue && nextIndex in playbackQueue.indices) {
-                    val next = playbackQueue[nextIndex]
-                    context.startActivity(Intent(context, PlayerActivity::class.java)
-                        .putExtra("url", next.url)
-                        .putExtra("audioOnly", next.audioOnly)
-                        .putExtra("liveStateId", next.liveStateId ?: 0)
-                        .putExtra("uuid", next.uuid)
-                        .putExtra("server", next.server)
-                        .putExtra("title", next.title)
-                        .putExtra("views", next.views)
-                        .putExtra("publishedAt", next.publishedAt)
-                        .putExtra("channelName", next.channelName)
-                        .putExtra("channelHost", next.channelHost)
-                        .putExtra("channelDisplayName", next.channelDisplayName)
-                        .putExtra("playbackQueue", queueJson)
-                        .putExtra("queueIndex", nextIndex)
-                        .putExtra("afterVideoAction", afterVideoAction.key)
-                        .putExtra("playerOverlayDurationSeconds", playerOverlayDurationSeconds)
-                        .putExtra("showPlayerClock", showPlayerClock)
-                        .putExtra("playerClockPosition", playerClockPosition.key)
-                        .putExtra("playerClockSize", playerClockSize.key)
-                        .putExtra("playerClockBackdrop", playerClockBackdrop.key)
-                        .putExtra("resumePlayback", resumePlayback)
-                        .putExtra("seekStepSeconds", seekStepSeconds)
-                        .putExtra("clock24Hour", clock24Hour)
-                        .putExtra("bufferProfile", bufferProfile.key)
-                        .putExtra("playerVolume", playerVolume)
-                        .putExtra("watchedRecommendationThreshold", watchedRecommendationThreshold))
-                }
-                (context as? Activity)?.finish()
+                val current = playbackQueue.getOrNull(queueIndex)
+                val nextIndex = if (!afterVideoAction.continuesQueue || current == null) -1
+                else ((queueIndex + 1) until playbackQueue.size).firstOrNull { index ->
+                    val item = playbackQueue[index]
+                    afterVideoAction != AfterVideoAction.NEXT_CHANNEL || current.channelName.isNullOrBlank() ||
+                        item.channelName.equals(current.channelName, ignoreCase = true) && item.channelHost.equals(current.channelHost, ignoreCase = true)
+                } ?: -1
+                if (nextIndex >= 0) playQueueItem(nextIndex) else (context as? Activity)?.finish()
             }
         )
         else -> Text(errorText ?: stringResource(R.string.player_missing_video), color = Color.White, modifier = Modifier.padding(24.dp))
@@ -265,8 +277,14 @@ private fun isValidPeerTubeServer(value: String): Boolean {
 }
 
 @androidx.media3.common.util.UnstableApi
-@Composable private fun Player(url: String, audioOnlySource: Boolean, uuid: String?, title: String, subtitles: List<VideoCaption>, description: String, server: String, views: Long, publishedAt: String?, channelName: String?, channelHost: String, channelDisplayName: String?, afterVideoAction: AfterVideoAction, playerOverlayDurationSeconds: Int, showPlayerClock: Boolean, playerClockPosition: ClockPosition, playerClockSize: ClockSize, playerClockBackdrop: ClockBackdrop, resumePlayback: Boolean, seekStepSeconds: Int, clock24Hour: Boolean, bufferProfile: BufferProfile, playerVolume: Int, watchedRecommendationThreshold: String, onVideoEnded: () -> Unit) {
+@Composable private fun Player(url: String, audioOnlySource: Boolean, uuid: String?, title: String, subtitles: List<VideoCaption>, description: String, server: String, views: Long, publishedAt: String?, channelName: String?, channelHost: String, channelDisplayName: String?, afterVideoAction: AfterVideoAction, playerOverlayDurationSeconds: Int, showPlayerClock: Boolean, playerClockPosition: ClockPosition, playerClockSize: ClockSize, playerClockBackdrop: ClockBackdrop, resumePlayback: Boolean, seekStepSeconds: Int, clock24Hour: Boolean, bufferProfile: BufferProfile, playerVolume: Int, watchedRecommendationThreshold: String, sectionQueue: List<PlaybackQueueItem>, sectionQueueIndex: Int, onPlayQueueItem: (Int) -> Unit, onVideoEnded: () -> Unit) {
     val context = LocalContext.current
+    // Down on the open controls raises the section's videos as a row of cards, as in SmartTube.
+    var sectionRowOpen by remember(url) { mutableStateOf(false) }
+    var sectionRowIndex by remember(url) { mutableIntStateOf(0) }
+    // The button that had focus before the row opened; Up from the row returns to it.
+    var sectionRowReturnControl by remember(url) { mutableIntStateOf(-1) }
+    val hasSectionRow = sectionQueue.any { it.uuid != uuid }
 
     var playbackError by remember(url) { mutableStateOf<String?>(null) }
     var videoUnavailableReason by remember(url, audioOnlySource) {
@@ -621,10 +639,11 @@ private fun isValidPeerTubeServer(value: String): Boolean {
             surface.setFrameRate(rate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE, Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS)
         }
     }
-    LaunchedEffect(controlsVisible, controlsInteractionToken, playerOverlayDurationSeconds, qualityPanelOpen, subtitlePanelOpen, infoPanelOpen, speechPanelOpen) {
+    LaunchedEffect(controlsVisible, controlsInteractionToken, playerOverlayDurationSeconds, qualityPanelOpen, subtitlePanelOpen, infoPanelOpen, speechPanelOpen, sectionRowOpen) {
         if (controlsVisible && !qualityPanelOpen && !subtitlePanelOpen && !infoPanelOpen && !speechPanelOpen) {
-            kotlinx.coroutines.delay(playerOverlayDurationSeconds * 1_000L)
+            kotlinx.coroutines.delay(if (sectionRowOpen) maxOf(playerOverlayDurationSeconds, 10) * 1_000L else playerOverlayDurationSeconds * 1_000L)
             controlsVisible = false
+            sectionRowOpen = false
             focusedControlIndex = -1
             progressFocused = false
         }
@@ -981,6 +1000,7 @@ private fun isValidPeerTubeServer(value: String): Boolean {
         }
     }
     val centerKeyCodes = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT)
+    val sectionRowKeyCodes = centerKeyCodes + setOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE)
     val focusRequester = remember { FocusRequester() }
     Box(Modifier.fillMaxSize().background(Color.Black)
         .focusRequester(focusRequester)
@@ -1136,8 +1156,22 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                     KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { if (event.nativeKeyEvent.repeatCount == 0) { if (player.isPlaying) player.pause() else player.play() }; true }
                     else -> true
                 }
-            } else
-            when (event.nativeKeyEvent.keyCode) {
+            } else if (sectionRowOpen && controlsVisible && event.nativeKeyEvent.keyCode in sectionRowKeyCodes) {
+                // An open panel above keeps every key to itself; the row only gets keys when no panel is open.
+                when (event.nativeKeyEvent.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> sectionRowIndex = (sectionRowIndex - 1).coerceAtLeast(0)
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> sectionRowIndex = (sectionRowIndex + 1).coerceAtMost(sectionQueue.lastIndex)
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
+                        sectionRowOpen = false; progressFocused = false
+                        focusedControlIndex = sectionRowReturnControl.takeIf { it in controlActions.indices } ?: controlActions.indexOf(1)
+                    }
+                    in centerKeyCodes -> if (event.nativeKeyEvent.repeatCount == 0) {
+                        if (sectionQueue.getOrNull(sectionRowIndex)?.uuid == uuid) { sectionRowOpen = false; focusedControlIndex = sectionRowReturnControl.takeIf { it in controlActions.indices } ?: controlActions.indexOf(1) }
+                        else onPlayQueueItem(sectionRowIndex)
+                    }
+                }
+                showControls(); true
+            } else when (event.nativeKeyEvent.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> {
                     if (focusedControlIndex >= 0 && !progressFocused) {
                         focusedControlIndex = (focusedControlIndex - 1 + controlActions.size) % controlActions.size
@@ -1158,11 +1192,22 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                 KeyEvent.KEYCODE_DPAD_UP -> {
                     if (!controlsVisible) { progressFocused = false; focusedControlIndex = 0; showControls() }
                     else if (!progressFocused && focusedControlIndex >= 0) { focusedControlIndex = -1; progressFocused = true; showControls() }
+                    else if (!progressFocused) { focusedControlIndex = controlActions.indexOf(1); showControls() }
                     true
                 }
                 KeyEvent.KEYCODE_DPAD_DOWN -> {
-                    if (!controlsVisible) { focusedControlIndex = -1; progressFocused = true; showControls() }
-                    else { focusedControlIndex = -1; progressFocused = false; controlsVisible = false; controlsInteractionToken++ }
+                    when {
+                        !controlsVisible -> { focusedControlIndex = -1; progressFocused = true; showControls() }
+                        progressFocused -> { progressFocused = false; focusedControlIndex = controlActions.indexOf(1); showControls() }
+                        focusedControlIndex < 0 -> { progressFocused = true; showControls() }
+                        hasSectionRow -> {
+                            // Start on the video after the current one, so the row continues the section.
+                            sectionRowIndex = (sectionQueueIndex + 1).takeIf { it in sectionQueue.indices } ?: sectionQueueIndex.coerceIn(0, sectionQueue.lastIndex)
+                            sectionRowReturnControl = focusedControlIndex
+                            focusedControlIndex = -1; progressFocused = false; sectionRowOpen = true; showControls()
+                        }
+                        else -> { focusedControlIndex = -1; progressFocused = false; controlsVisible = false; controlsInteractionToken++ }
+                    }
                     true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT -> {
@@ -1261,13 +1306,15 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                     .padding(horizontal = 28.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                TranslatedVideoMetadataText(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                TranslatedVideoMetadataText(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = if (sectionRowOpen) 1 else 2, overflow = TextOverflow.Ellipsis)
+                if (!sectionRowOpen) {
                 val metadata = buildList {
                     add(channelDisplayName ?: channelName ?: context.getString(R.string.channel_unknown))
                     add(context.getString(R.string.video_views, views.toString()))
                     formatPublishedDate(publishedAt)?.let { add(context.getString(R.string.video_published, it)) }
                 }.joinToString(" · ")
                 Text(metadata, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .88f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(formatPlayerTime(playerPosition), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
@@ -1302,6 +1349,13 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                     if (!uuid.isNullOrBlank()) PlayerIconControl(Icons.Filled.Info, "Video information", stringResource(R.string.player_control_caption_info), selected = focusedControlIndex == controlActions.indexOf(9), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(9) }
                     if (!uuid.isNullOrBlank()) PlayerIconControl(Icons.Outlined.ChatBubbleOutline, "Comments", stringResource(R.string.player_control_caption_comments), selected = focusedControlIndex == controlActions.indexOf(10), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(10) }
                 }
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = sectionRowOpen,
+                    enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut()
+                ) {
+                    PlayerSectionRow(sectionQueue, currentUuid = uuid, selectedIndex = sectionRowIndex, onOpen = { index -> sectionRowIndex = index; onPlayQueueItem(index) })
                 }
             }
         }
@@ -1642,4 +1696,40 @@ private fun readWatchProgress(context: android.content.Context, uuid: String): L
     return PlaybackStateStore.progress(context, uuid)
 }
 
-
+/** The section's videos under the player controls; [selectedIndex] is moved by the remote, not by focus. */
+@Composable private fun PlayerSectionRow(queue: List<PlaybackQueueItem>, currentUuid: String?, selectedIndex: Int, onOpen: (Int) -> Unit) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(selectedIndex) { listState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.player_section_videos), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        androidx.compose.foundation.lazy.LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(end = 28.dp)) {
+            items(queue.size, key = { queue[it].uuid }) { index ->
+                val item = queue[index]
+                val selected = index == selectedIndex
+                val shape = RoundedCornerShape(10.dp)
+                Column(
+                    Modifier.width(200.dp)
+                        .graphicsLayer { val s = if (selected) 1.05f else 1f; scaleX = s; scaleY = s }
+                        .background(if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface.copy(alpha = .72f), shape)
+                        .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+                        .pointerInput(index) { detectTapGestures(onTap = { onOpen(index) }) }
+                ) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))) {
+                        VideoThumbnail(
+                            Video(uuid = item.uuid, name = item.title, thumbnailUrl = item.thumbnailUrl, thumbnailPath = item.thumbnailPath, previewPath = item.previewPath, duration = item.duration, nsfw = item.nsfw),
+                            item.server,
+                            Modifier.fillMaxSize()
+                        )
+                        if (item.uuid == currentUuid) Text(
+                            stringResource(R.string.player_now_playing),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(6.dp)
+                                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                    TranslatedVideoMetadataText(item.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).height(40.dp))
+                }
+            }
+        }
+    }
+}

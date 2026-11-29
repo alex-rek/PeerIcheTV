@@ -57,7 +57,7 @@ internal fun ColumnScope.VideoSectionTab(m: HomeModel, ui: HomeUiState, actions:
             if (m.isLoadingRecommendations) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
         }
     }
-    val rows = m.sortVideos(when(m.tab) { "popular" -> m.popularVideos; "history" -> m.history.toList(); "favorites" -> m.favorites.toList(); "watch_later" -> watchLater.videos; "user_playlist" -> openedPlaylist?.list?.items?.map { it.video }.orEmpty(); "recommendations" -> m.forHome(m.recommendations, "recommended"); "subscriptions" -> m.subscriptionVideos; "live" -> m.liveVideos; "channel" -> m.channelVideos; else -> m.videos }).distinctBy { it.uuid }
+    val rows = if (m.tab == "recommendations") m.forHome(m.sortVideos(m.recommendations), "recommended") else m.sortVideos(when(m.tab) { "popular" -> m.popularVideos; "history" -> m.history.toList(); "favorites" -> m.favorites.toList(); "watch_later" -> watchLater.videos; "user_playlist" -> openedPlaylist?.list?.items?.map { it.video }.orEmpty(); "recommendations" -> m.forHome(m.recommendations, "recommended"); "subscriptions" -> m.subscriptionVideos; "live" -> m.liveVideos; "channel" -> m.channelVideos; else -> m.videos }).distinctBy { it.uuid }
     val savedSectionVideoId = ui.focusRestoreRevision.let { ui.lastFocusedCardBySection[m.tab] }
     m.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     if (m.tab == "recommendations" && rows.isEmpty() && !m.isLoadingRecommendations && m.error == null) Text(stringResource(R.string.recommendations_empty), modifier = Modifier.padding(16.dp))
@@ -67,18 +67,48 @@ internal fun ColumnScope.VideoSectionTab(m: HomeModel, ui: HomeUiState, actions:
             if (ui.sectionFocusPending && savedSectionVideoId != null) {
                 val liveIndex = m.liveVideos.indexOfFirst { it.uuid == savedSectionVideoId }
                 val endedIndex = m.recentlyEndedLiveVideos.indexOfFirst { it.uuid == savedSectionVideoId }
-                if (liveIndex >= 0) liveListState.scrollToItem(if (m.liveVideos.isNotEmpty()) liveIndex + 1 else liveIndex)
-                else if (endedIndex >= 0) liveListState.scrollToItem((if (m.liveVideos.isNotEmpty()) m.liveVideos.size + 1 else 0) + endedIndex + 1)
+                if (liveIndex >= 0) liveListState.scrollToItem(liveIndex)
+                else if (endedIndex >= 0) liveListState.scrollToItem(m.liveVideos.size + endedIndex + 1)
             }
         }
-        LazyColumn(Modifier.weight(1f), state = liveListState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-            if (m.liveVideos.isNotEmpty()) {
-                item { Text(stringResource(R.string.live_now_title), style = MaterialTheme.typography.titleLarge) }
-            itemsIndexed(m.liveVideos, key = { _, video -> "live-${video.uuid}" }) { index, video -> VideoListRow(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), { actions.openVideoInQueue(video, m.liveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, statusLabel = when (video.state?.id) { 4 -> stringResource(R.string.live_status_waiting); 5 -> stringResource(R.string.live_status_ended); else -> stringResource(R.string.live_status_on_air) }, onExcludeRecommendation = { m.excludeFromRecommendations(video) }, onMarkWatched = { m.markRecommendationWatched(video) }, firstCardFocusRequester = if (index == 0) ui.sectionFirstFocusRequester else null, upFocusRequester = if (index == 0) ui.searchButtonFocusRequester else null, preferredFocusRequester = ui.sectionRestoreFocusRequester, preferredFocusVideoId = savedSectionVideoId) }
+        val liveStatus: @Composable (Video) -> String = { video ->
+            when (video.state?.id) { 4 -> stringResource(R.string.live_status_waiting); 5 -> stringResource(R.string.live_status_ended); else -> stringResource(R.string.live_status_on_air) }
+        }
+        if (m.gridMode) {
+            // Cards in a grid like the other sections; each group's title takes a whole line.
+            val liveGridState = key(m.tab) { rememberLazyGridState() }
+            LaunchedEffect(ui.sectionFocusPending, savedSectionVideoId, m.liveVideos, m.recentlyEndedLiveVideos) {
+                if (ui.sectionFocusPending && savedSectionVideoId != null) {
+                    val liveIndex = m.liveVideos.indexOfFirst { it.uuid == savedSectionVideoId }
+                    val endedIndex = m.recentlyEndedLiveVideos.indexOfFirst { it.uuid == savedSectionVideoId }
+                    if (liveIndex >= 0) liveGridState.scrollToItem(liveIndex)
+                    else if (endedIndex >= 0) liveGridState.scrollToItem(m.liveVideos.size + endedIndex + 1)
+                }
             }
-            if (m.recentlyEndedLiveVideos.isNotEmpty()) {
-                item { Text(stringResource(R.string.live_recent_title), style = MaterialTheme.typography.titleLarge) }
-                itemsIndexed(m.recentlyEndedLiveVideos, key = { _, video -> "ended-${video.uuid}" }) { index, video -> VideoListRow(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), { actions.openVideoInQueue(video, m.recentlyEndedLiveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, statusLabel = stringResource(R.string.live_status_ended), onExcludeRecommendation = { m.excludeFromRecommendations(video) }, onMarkWatched = { m.markRecommendationWatched(video) }, firstCardFocusRequester = if (m.liveVideos.isEmpty() && index == 0) ui.sectionFirstFocusRequester else null, upFocusRequester = if (m.liveVideos.isEmpty() && index == 0) ui.searchButtonFocusRequester else null, preferredFocusRequester = ui.sectionRestoreFocusRequester, preferredFocusVideoId = savedSectionVideoId) }
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val gridSpacing = 14.dp
+                val minCardWidth = (240.dp * m.gridScale).coerceIn(120.dp, 360.dp)
+                val columns = ((maxWidth + gridSpacing) / (minCardWidth + gridSpacing)).toInt().coerceAtLeast(1)
+                val fullLine: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
+                LazyVerticalGrid(columns = GridCells.Fixed(columns), modifier = Modifier.fillMaxSize(), state = liveGridState, contentPadding = PaddingValues(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(gridSpacing), verticalArrangement = Arrangement.spacedBy(gridSpacing)) {
+                    if (m.liveVideos.isNotEmpty()) {
+                        itemsIndexed(m.liveVideos, key = { _, video -> "live-${video.uuid}" }) { index, video -> VideoGridCard(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), m.videoTitleLines, m.tickerSpeed, { actions.openVideoInQueue(video, m.liveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, { m.excludeFromRecommendations(video) }, { m.markRecommendationWatched(video) }, if (index == 0) ui.sectionFirstFocusRequester else null, if (index < columns) ui.searchButtonFocusRequester else null, ui.sectionRestoreFocusRequester, savedSectionVideoId, isAtLeftBoundary = index % columns == 0, statusLabel = liveStatus(video), statusIsLive = video.state?.id !in listOf(4, 5)) }
+                    }
+                    if (m.recentlyEndedLiveVideos.isNotEmpty()) {
+                        item(key = "ended-title", span = fullLine) { Text(stringResource(R.string.live_recent_title), style = MaterialTheme.typography.titleLarge) }
+                        itemsIndexed(m.recentlyEndedLiveVideos, key = { _, video -> "ended-${video.uuid}" }) { index, video -> VideoGridCard(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), m.videoTitleLines, m.tickerSpeed, { actions.openVideoInQueue(video, m.recentlyEndedLiveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, { m.excludeFromRecommendations(video) }, { m.markRecommendationWatched(video) }, if (m.liveVideos.isEmpty() && index == 0) ui.sectionFirstFocusRequester else null, if (m.liveVideos.isEmpty() && index < columns) ui.searchButtonFocusRequester else null, ui.sectionRestoreFocusRequester, savedSectionVideoId, isAtLeftBoundary = index % columns == 0) }
+                    }
+                }
+            }
+        } else {
+            LazyColumn(Modifier.weight(1f), state = liveListState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+                if (m.liveVideos.isNotEmpty()) {
+                itemsIndexed(m.liveVideos, key = { _, video -> "live-${video.uuid}" }) { index, video -> VideoListRow(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), { actions.openVideoInQueue(video, m.liveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, statusLabel = liveStatus(video), onExcludeRecommendation = { m.excludeFromRecommendations(video) }, onMarkWatched = { m.markRecommendationWatched(video) }, firstCardFocusRequester = if (index == 0) ui.sectionFirstFocusRequester else null, upFocusRequester = if (index == 0) ui.searchButtonFocusRequester else null, preferredFocusRequester = ui.sectionRestoreFocusRequester, preferredFocusVideoId = savedSectionVideoId) }
+                }
+                if (m.recentlyEndedLiveVideos.isNotEmpty()) {
+                    item { Text(stringResource(R.string.live_recent_title), style = MaterialTheme.typography.titleLarge) }
+                    itemsIndexed(m.recentlyEndedLiveVideos, key = { _, video -> "ended-${video.uuid}" }) { index, video -> VideoListRow(video, m.server, m.watchProgressFraction(video), video.uuid in m.favoriteIds, m.isSubscribed(video), { actions.openVideoInQueue(video, m.recentlyEndedLiveVideos) }, { actions.toggleFavorite(video) }, { m.toggleSubscription(video) }, { actions.openChannelVideos(video) }, actions.updateFocusedVideoMenu, m.contextMenuHoldSeconds, statusLabel = stringResource(R.string.live_status_ended), onExcludeRecommendation = { m.excludeFromRecommendations(video) }, onMarkWatched = { m.markRecommendationWatched(video) }, firstCardFocusRequester = if (m.liveVideos.isEmpty() && index == 0) ui.sectionFirstFocusRequester else null, upFocusRequester = if (m.liveVideos.isEmpty() && index == 0) ui.searchButtonFocusRequester else null, preferredFocusRequester = ui.sectionRestoreFocusRequester, preferredFocusVideoId = savedSectionVideoId) }
+                }
             }
         }
     } else if (m.tab == "popular" && rows.isEmpty()) {
