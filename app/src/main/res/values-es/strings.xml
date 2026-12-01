@@ -387,4 +387,10 @@
     <string name="playlist_missing">Esta lista ya no existe.</string>
     <string name="player_section_videos">Más de esta sección</string>
     <string name="player_now_playing">Reproduciendo</string>
+    <string name="cache_title">Caché</string>
+    <string name="cache_size">Caché: %1$s</string>
+    <string name="cache_calculating">Calculando…</string>
+    <string name="cache_clear">Borrar caché</string>
+    <string name="cache_clearing">Borrando…</string>
+    <string name="cache_help">Miniaturas de vídeos y archivos temporales. Borrarla no afecta a cuentas, ajustes, historial ni favoritos.</string>
 </resources>

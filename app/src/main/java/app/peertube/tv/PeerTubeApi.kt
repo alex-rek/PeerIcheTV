@@ -297,15 +297,13 @@ object ApiFactory {
                 .followRedirects(true)
                 .followSslRedirects(false)
                 .build()
-            val httpCacheDir = java.io.File(context.cacheDir, "thumbnail_http_cache").apply { mkdirs() }
-            val cachedImageClient = imageClient.newBuilder()
-                .cache(okhttp3.Cache(httpCacheDir, 50L * 1024L * 1024L))
-                .build()
+            // One bounded disk cache for thumbnails (Coil's); no second OkHttp HTTP cache on top of it.
             coil3.SingletonImageLoader.setUnsafe(
                 coil3.ImageLoader.Builder(context.applicationContext)
                     .components {
-                        add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = cachedImageClient))
+                        add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = imageClient))
                     }
+                    .diskCache { AppCache.imageDiskCache(context) }
                     .build()
             )
         }

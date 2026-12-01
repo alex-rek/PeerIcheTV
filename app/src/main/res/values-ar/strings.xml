@@ -383,4 +383,10 @@
     <string name="playlist_missing">لم تعد قائمة التشغيل هذه موجودة.</string>
     <string name="player_section_videos">المزيد من هذا القسم</string>
     <string name="player_now_playing">قيد التشغيل</string>
+    <string name="cache_title">ذاكرة التخزين المؤقت</string>
+    <string name="cache_size">ذاكرة التخزين المؤقت: %1$s</string>
+    <string name="cache_calculating">جارٍ الحساب…</string>
+    <string name="cache_clear">مسح ذاكرة التخزين المؤقت</string>
+    <string name="cache_clearing">جارٍ المسح…</string>
+    <string name="cache_help">صور الفيديو المصغّرة والملفات المؤقتة. لا يؤثر المسح على الحسابات أو الإعدادات أو السجل أو المفضلة.</string>
 </resources>

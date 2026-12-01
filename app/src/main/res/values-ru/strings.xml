@@ -253,4 +253,10 @@
     <string name="playlist_missing">Этого плейлиста больше нет.</string>
     <string name="player_section_videos">Видео из этого раздела</string>
     <string name="player_now_playing">Сейчас</string>
+    <string name="cache_title">Кеш</string>
+    <string name="cache_size">Кеш: %1$s</string>
+    <string name="cache_calculating">Подсчёт…</string>
+    <string name="cache_clear">Очистить кеш</string>
+    <string name="cache_clearing">Очистка…</string>
+    <string name="cache_help">Обложки видео и временные файлы. Очистка не затрагивает аккаунты, настройки, историю и избранное.</string>
 </resources>
