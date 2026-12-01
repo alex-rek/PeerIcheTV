@@ -383,4 +383,10 @@
     <string name="playlist_missing">此播放列表已不存在。</string>
     <string name="player_section_videos">本栏目更多视频</string>
     <string name="player_now_playing">正在播放</string>
+    <string name="cache_title">缓存</string>
+    <string name="cache_size">缓存：%1$s</string>
+    <string name="cache_calculating">正在计算…</string>
+    <string name="cache_clear">清除缓存</string>
+    <string name="cache_clearing">正在清除…</string>
+    <string name="cache_help">视频缩略图和临时文件。清除不会影响账户、设置、历史记录和收藏。</string>
 </resources>

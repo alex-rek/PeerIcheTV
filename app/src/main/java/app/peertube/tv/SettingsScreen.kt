@@ -675,6 +675,7 @@ internal fun SettingsDashboard(
                                 Text(stringResource(R.string.backup_help), style = MaterialTheme.typography.bodyMedium)
                                 Button(onClick = onExportBackup, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.backup_create)) }
                                 OutlinedButton(onClick = onImportBackup, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.backup_restore)) }
+                                CacheSettingsSection()
                             }
                             "about" -> {
                                 Box(Modifier.fillMaxWidth().heightIn(min = 620.dp)) {
@@ -757,4 +758,43 @@ private fun releaseDateText(): String {
             java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, locale).format(date)
         }.getOrDefault(BuildConfig.RELEASE_DATE)
     }
+}
+
+/** Cache size with a per-folder breakdown and a button that clears it (accounts, settings and history are not cache). */
+@Composable
+private fun CacheSettingsSection() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var entries by remember { mutableStateOf<List<AppCache.Entry>?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(refresh) {
+        entries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { AppCache.usage(context) }.getOrDefault(emptyList()) }
+    }
+    val total = entries?.sumOf { it.bytes }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.cache_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        if (total == null) stringResource(R.string.cache_calculating) else stringResource(R.string.cache_size, AppCache.formatSize(total)),
+        style = MaterialTheme.typography.bodyLarge
+    )
+    entries.orEmpty().take(8).forEach { entry ->
+        Row(Modifier.fillMaxWidth()) {
+            Text(entry.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(AppCache.formatSize(entry.bytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    Text(stringResource(R.string.cache_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedButton(
+        enabled = !busy && (total ?: 0L) > 0L,
+        onClick = {
+            busy = true
+            scope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { AppCache.clear(context) } }
+                busy = false
+                refresh++
+            }
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) { Text(stringResource(if (busy) R.string.cache_clearing else R.string.cache_clear)) }
 }

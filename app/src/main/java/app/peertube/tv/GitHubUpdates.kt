@@ -66,7 +66,7 @@ object GitHubUpdates {
 
     fun downloadApk(context: Context, downloadUrl: String, expectedSha256: String? = null): File {
         require(isAllowedDownloadUrl(downloadUrl)) { "The download URL is not an approved GitHub asset URL" }
-        val destination = File(context.cacheDir, "peertubetv-update.apk")
+        val destination = File(context.cacheDir, AppCache.UPDATE_APK_NAME)
         val connection = openFollowingAllowedRedirects(downloadUrl, connectTimeoutMs = 15_000, readTimeoutMs = 30_000)
         try {
             if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")

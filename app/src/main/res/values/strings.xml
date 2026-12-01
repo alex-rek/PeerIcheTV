@@ -253,4 +253,10 @@
     <string name="playlist_missing">This playlist no longer exists.</string>
     <string name="player_section_videos">More from this section</string>
     <string name="player_now_playing">Now playing</string>
+    <string name="cache_title">Cache</string>
+    <string name="cache_size">Cache: %1$s</string>
+    <string name="cache_calculating">Calculating…</string>
+    <string name="cache_clear">Clear cache</string>
+    <string name="cache_clearing">Clearing…</string>
+    <string name="cache_help">Video thumbnails and temporary files. Clearing does not affect accounts, settings, history or favorites.</string>
 </resources>

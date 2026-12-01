@@ -383,4 +383,10 @@
     <string name="playlist_missing">यह प्लेलिस्ट अब मौजूद नहीं है।</string>
     <string name="player_section_videos">इस अनुभाग से और</string>
     <string name="player_now_playing">अभी चल रहा है</string>
+    <string name="cache_title">कैश</string>
+    <string name="cache_size">कैश: %1$s</string>
+    <string name="cache_calculating">गणना हो रही है…</string>
+    <string name="cache_clear">कैश साफ़ करें</string>
+    <string name="cache_clearing">साफ़ हो रहा है…</string>
+    <string name="cache_help">वीडियो थंबनेल और अस्थायी फ़ाइलें। साफ़ करने से खाते, सेटिंग, इतिहास और पसंदीदा प्रभावित नहीं होते।</string>
 </resources>

@@ -383,4 +383,10 @@
     <string name="playlist_missing">このプレイリストはもうありません。</string>
     <string name="player_section_videos">このセクションの動画</string>
     <string name="player_now_playing">再生中</string>
+    <string name="cache_title">キャッシュ</string>
+    <string name="cache_size">キャッシュ: %1$s</string>
+    <string name="cache_calculating">計算中…</string>
+    <string name="cache_clear">キャッシュを消去</string>
+    <string name="cache_clearing">消去中…</string>
+    <string name="cache_help">動画のサムネイルと一時ファイルです。アカウント、設定、履歴、お気に入りは消えません。</string>
 </resources>

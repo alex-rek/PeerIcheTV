@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         lifecycleScope.launch {
+            withContext(kotlinx.coroutines.Dispatchers.IO) { AppCache.cleanupOnStart(this@MainActivity) }
             availableUpdate = withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching {
                     GitHubUpdates.latestRelease(this@MainActivity, BuildConfig.VERSION_NAME)

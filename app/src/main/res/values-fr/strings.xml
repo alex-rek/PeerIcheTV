@@ -383,4 +383,10 @@
     <string name="playlist_missing">Cette playlist n’existe plus.</string>
     <string name="player_section_videos">Plus dans cette section</string>
     <string name="player_now_playing">En cours</string>
+    <string name="cache_title">Cache</string>
+    <string name="cache_size">Cache : %1$s</string>
+    <string name="cache_calculating">Calcul…</string>
+    <string name="cache_clear">Vider le cache</string>
+    <string name="cache_clearing">Nettoyage…</string>
+    <string name="cache_help">Miniatures des vidéos et fichiers temporaires. Les comptes, paramètres, l’historique et les favoris sont conservés.</string>
 </resources>
