@@ -58,19 +58,38 @@ internal object AppCache {
         }
     }
 
-    fun usage(context: Context): List<Entry> {
-        val roots = listOfNotNull(context.cacheDir, context.codeCacheDir) + context.externalCacheDirs.filterNotNull()
-        return roots.flatMap { root ->
-            val prefix = when (root) { context.cacheDir -> ""; context.codeCacheDir -> "code_cache/"; else -> "external/" }
+    /** Every folder Android counts as this app's cache, including device-protected storage. */
+    private fun cacheRoots(context: Context): List<Pair<String, File>> {
+        val roots = mutableListOf("" to context.cacheDir, "code_cache/" to context.codeCacheDir)
+        context.externalCacheDirs.filterNotNull().forEach { roots += "external/" to it }
+        if (android.os.Build.VERSION.SDK_INT >= 24) runCatching {
+            val de = context.createDeviceProtectedStorageContext()
+            roots += "de/" to de.cacheDir
+            roots += "de/code_cache/" to de.codeCacheDir
+        }
+        return roots.distinctBy { it.second.absolutePath }
+    }
+
+    fun usage(context: Context): List<Entry> =
+        cacheRoots(context).flatMap { (prefix, root) ->
             root.listFiles().orEmpty().map { Entry(prefix + it.name, sizeOf(it)) }
         }.filter { it.bytes > 0 }.sortedByDescending { it.bytes }
+
+    /** The cache size Android itself reports for this app (what the system settings show), or null before Android 8. */
+    fun systemCacheBytes(context: Context): Long? {
+        if (android.os.Build.VERSION.SDK_INT < 26) return null
+        return runCatching {
+            val manager = context.getSystemService(android.app.usage.StorageStatsManager::class.java)
+            manager.queryStatsForPackage(android.os.storage.StorageManager.UUID_DEFAULT, context.packageName, android.os.Process.myUserHandle()).cacheBytes
+        }.getOrNull()
     }
 
     fun clear(context: Context) {
         runCatching { coil3.SingletonImageLoader.get(context).memoryCache?.clear() }
         runCatching { imageDiskCache(context).clear() }
-        val roots = listOf(context.cacheDir) + context.externalCacheDirs.filterNotNull()
-        roots.forEach { root -> root.listFiles().orEmpty().forEach { if (it.name != IMAGE_CACHE_DIR) it.deleteRecursively() } }
+        cacheRoots(context).filter { !it.first.contains("code_cache") }.forEach { (_, root) ->
+            root.listFiles().orEmpty().forEach { if (it.name != IMAGE_CACHE_DIR) it.deleteRecursively() }
+        }
     }
 
     private fun sizeOf(file: File): Long =

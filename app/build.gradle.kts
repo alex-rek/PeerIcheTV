@@ -15,7 +15,7 @@ if (hasAnyReleaseSigningValue && !hasAllReleaseSigningValues) {
 android {
     namespace = "app.peertube.tv"
     compileSdk = 37
-    defaultConfig { applicationId = "app.peertube.tv"; minSdk = 23; targetSdk = 36; versionCode = 36; versionName = "1.0.36"; buildConfigField("String", "RELEASE_DATE", "\"2026-11-29\""); testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+    defaultConfig { applicationId = "app.peertube.tv"; minSdk = 23; targetSdk = 36; versionCode = 37; versionName = "1.0.37"; buildConfigField("String", "RELEASE_DATE", "\"2026-12-03\""); testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     buildFeatures {
         compose = true
         buildConfig = true

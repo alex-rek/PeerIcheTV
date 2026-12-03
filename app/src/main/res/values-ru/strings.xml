@@ -259,4 +259,6 @@
     <string name="cache_clear">Очистить кеш</string>
     <string name="cache_clearing">Очистка…</string>
     <string name="cache_help">Обложки видео и временные файлы. Очистка не затрагивает аккаунты, настройки, историю и избранное.</string>
+    <string name="cache_system_size">По данным Android: %1$s</string>
+    <string name="translation_models_size">Модели перевода: %1$s, языков: %2$d (хранится до %3$d)</string>
 </resources>

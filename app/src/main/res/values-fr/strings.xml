@@ -389,4 +389,6 @@
     <string name="cache_clear">Vider le cache</string>
     <string name="cache_clearing">Nettoyage…</string>
     <string name="cache_help">Miniatures des vidéos et fichiers temporaires. Les comptes, paramètres, l’historique et les favoris sont conservés.</string>
+    <string name="cache_system_size">Selon Android : %1$s</string>
+    <string name="translation_models_size">Modèles de traduction : %1$s, langues : %2$d (jusqu’à %3$d conservées)</string>
 </resources>

@@ -389,4 +389,6 @@
     <string name="cache_clear">Limpar cache</string>
     <string name="cache_clearing">Limpando…</string>
     <string name="cache_help">Miniaturas de vídeos e arquivos temporários. Contas, configurações, histórico e favoritos não são afetados.</string>
+    <string name="cache_system_size">Segundo o Android: %1$s</string>
+    <string name="translation_models_size">Modelos de tradução: %1$s, idiomas: %2$d (mantém até %3$d)</string>
 </resources>

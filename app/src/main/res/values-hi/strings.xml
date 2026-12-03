@@ -389,4 +389,6 @@
     <string name="cache_clear">कैश साफ़ करें</string>
     <string name="cache_clearing">साफ़ हो रहा है…</string>
     <string name="cache_help">वीडियो थंबनेल और अस्थायी फ़ाइलें। साफ़ करने से खाते, सेटिंग, इतिहास और पसंदीदा प्रभावित नहीं होते।</string>
+    <string name="cache_system_size">Android के अनुसार: %1$s</string>
+    <string name="translation_models_size">अनुवाद मॉडल: %1$s, भाषाएँ: %2$d (अधिकतम %3$d रखे जाते हैं)</string>
 </resources>

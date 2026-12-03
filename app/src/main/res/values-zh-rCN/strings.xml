@@ -389,4 +389,6 @@
     <string name="cache_clear">清除缓存</string>
     <string name="cache_clearing">正在清除…</string>
     <string name="cache_help">视频缩略图和临时文件。清除不会影响账户、设置、历史记录和收藏。</string>
+    <string name="cache_system_size">Android 统计：%1$s</string>
+    <string name="translation_models_size">翻译模型：%1$s，语言：%2$d（最多保留 %3$d 种）</string>
 </resources>

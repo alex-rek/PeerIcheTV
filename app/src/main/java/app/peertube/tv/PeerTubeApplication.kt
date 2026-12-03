@@ -12,5 +12,6 @@ class PeerTubeApplication : Application() {
         runCatching { MlKitContext.initializeIfNeeded(this) }
             .onFailure { Log.e("PeerIcheTV", "Could not initialize ML Kit", it) }
         WatchLater.start(this)
+        TranslationModels.start(this)
     }
 }
