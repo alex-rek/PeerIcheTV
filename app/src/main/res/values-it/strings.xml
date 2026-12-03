@@ -389,4 +389,6 @@
     <string name="cache_clear">Svuota cache</string>
     <string name="cache_clearing">Pulizia…</string>
     <string name="cache_help">Miniature dei video e file temporanei. Account, impostazioni, cronologia e preferiti non vengono toccati.</string>
+    <string name="cache_system_size">Secondo Android: %1$s</string>
+    <string name="translation_models_size">Modelli di traduzione: %1$s, lingue: %2$d (ne conserva fino a %3$d)</string>
 </resources>

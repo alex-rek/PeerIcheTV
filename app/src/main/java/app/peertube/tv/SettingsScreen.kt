@@ -766,10 +766,16 @@ private fun CacheSettingsSection() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf<List<AppCache.Entry>?>(null) }
+    var systemBytes by remember { mutableStateOf<Long?>(null) }
+    var models by remember { mutableStateOf<TranslationModels.Usage?>(null) }
     var busy by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(refresh) {
-        entries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { AppCache.usage(context) }.getOrDefault(emptyList()) }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            entries = runCatching { AppCache.usage(context) }.getOrDefault(emptyList())
+            systemBytes = AppCache.systemCacheBytes(context)
+            models = runCatching { TranslationModels.usage(context) }.getOrNull()
+        }
     }
     val total = entries?.sumOf { it.bytes }
     Spacer(Modifier.height(8.dp))
@@ -778,11 +784,15 @@ private fun CacheSettingsSection() {
         if (total == null) stringResource(R.string.cache_calculating) else stringResource(R.string.cache_size, AppCache.formatSize(total)),
         style = MaterialTheme.typography.bodyLarge
     )
+    systemBytes?.let { Text(stringResource(R.string.cache_system_size, AppCache.formatSize(it)), style = MaterialTheme.typography.bodyMedium) }
     entries.orEmpty().take(8).forEach { entry ->
         Row(Modifier.fillMaxWidth()) {
             Text(entry.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(AppCache.formatSize(entry.bytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    models?.takeIf { it.bytes > 0 }?.let { m ->
+        Text(stringResource(R.string.translation_models_size, AppCache.formatSize(m.bytes), m.languages, TranslationModels.MAX_LANGUAGES), style = MaterialTheme.typography.bodyMedium)
     }
     Text(stringResource(R.string.cache_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     OutlinedButton(

@@ -259,4 +259,6 @@
     <string name="cache_clear">Clear cache</string>
     <string name="cache_clearing">Clearing…</string>
     <string name="cache_help">Video thumbnails and temporary files. Clearing does not affect accounts, settings, history or favorites.</string>
+    <string name="cache_system_size">By Android: %1$s</string>
+    <string name="translation_models_size">Translation models: %1$s, languages: %2$d (keeps up to %3$d)</string>
 </resources>

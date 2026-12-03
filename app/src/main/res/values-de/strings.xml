@@ -389,4 +389,6 @@
     <string name="cache_clear">Cache leeren</string>
     <string name="cache_clearing">Wird geleert…</string>
     <string name="cache_help">Video-Vorschaubilder und temporäre Dateien. Konten, Einstellungen, Verlauf und Favoriten bleiben erhalten.</string>
+    <string name="cache_system_size">Laut Android: %1$s</string>
+    <string name="translation_models_size">Übersetzungsmodelle: %1$s, Sprachen: %2$d (bis zu %3$d werden behalten)</string>
 </resources>

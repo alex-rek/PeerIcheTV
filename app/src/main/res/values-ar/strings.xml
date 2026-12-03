@@ -389,4 +389,6 @@
     <string name="cache_clear">مسح ذاكرة التخزين المؤقت</string>
     <string name="cache_clearing">جارٍ المسح…</string>
     <string name="cache_help">صور الفيديو المصغّرة والملفات المؤقتة. لا يؤثر المسح على الحسابات أو الإعدادات أو السجل أو المفضلة.</string>
+    <string name="cache_system_size">حسب Android: %1$s</string>
+    <string name="translation_models_size">نماذج الترجمة: %1$s، اللغات: %2$d (يُحتفظ بما يصل إلى %3$d)</string>
 </resources>

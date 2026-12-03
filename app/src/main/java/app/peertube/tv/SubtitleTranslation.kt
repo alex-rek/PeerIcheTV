@@ -71,7 +71,7 @@ fun downloadTranslationLanguage(language: String, onResult: (Result<Unit>) -> Un
     try {
         val model = TranslateRemoteModel.Builder(language).build()
         RemoteModelManager.getInstance().download(model, DownloadConditions.Builder().build())
-            .addOnSuccessListener { onResult(Result.success(Unit)) }
+            .addOnSuccessListener { TranslationModels.markUsed(language); onResult(Result.success(Unit)) }
             .addOnFailureListener { onResult(Result.failure(it)) }
     } catch (error: Exception) {
         onResult(Result.failure(error))
@@ -138,7 +138,9 @@ private fun ensureTranslationModelsAvailable(
     // return stale state on some Android TV Play Services builds, so always use
     // the idempotent translator API before translating.
     require(sourceLanguage.isNotBlank() && targetLanguage.isNotBlank()) { "Subtitle translation languages are missing" }
+    TranslationModels.markUsed(sourceLanguage, targetLanguage)
     Tasks.await(translator.downloadModelIfNeeded(DownloadConditions.Builder().build()), 120, TimeUnit.SECONDS)
+    TranslationModels.schedulePrune()
 }
 
 /** Identifies and translates metadata on device; successful translations are persisted for reuse. */

@@ -389,4 +389,6 @@
     <string name="cache_clear">キャッシュを消去</string>
     <string name="cache_clearing">消去中…</string>
     <string name="cache_help">動画のサムネイルと一時ファイルです。アカウント、設定、履歴、お気に入りは消えません。</string>
+    <string name="cache_system_size">Android による値: %1$s</string>
+    <string name="translation_models_size">翻訳モデル: %1$s、言語: %2$d（最大 %3$d 件を保持）</string>
 </resources>
