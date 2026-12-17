@@ -345,6 +345,41 @@ internal fun SettingsDashboard(
                                 SettingsChoice(stringResource(R.string.subtitle_language), if (preferredSubtitleLanguage == "auto") stringResource(R.string.subtitle_language_auto) else preferredSubtitleLanguage.uppercase(), listOf("auto" to stringResource(R.string.subtitle_language_auto), "ru" to "Русский", "en" to "English", "de" to "Deutsch", "fr" to "Français", "es" to "Español")) { preferredSubtitleLanguage = it; playerPrefs.edit().putString("preferredSubtitleLanguage", it).apply() }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.subtitle_background_enabled), Modifier.weight(1f)); Switch(subtitleBackgroundEnabled, { subtitleBackgroundEnabled = it; playerPrefs.edit().putBoolean("subtitleBackgroundEnabled", it).apply() }) }
                                 if (subtitleBackgroundEnabled) SettingsChoice(stringResource(R.string.subtitle_background_opacity), "${(subtitleBackgroundOpacity * 100).toInt()}%", listOf("0.25" to "25%", "0.40" to "40%", "0.55" to "55%", "0.70" to "70%", "0.85" to "85%")) { subtitleBackgroundOpacity = it.toFloat(); playerPrefs.edit().putFloat("subtitleBackgroundOpacity", subtitleBackgroundOpacity).apply() }
+                                if (SpeechSubtitles.supported) {
+                                    var generate by remember { mutableStateOf(playerPrefs.getBoolean("speechSubtitlesEnabled", false)) }
+                                    var modelReady by remember { mutableStateOf(SpeechSubtitleModel.ready(settingsContext)) }
+                                    var progress by remember { mutableStateOf<Float?>(null) }
+                                    var status by remember { mutableStateOf<String?>(null) }
+                                    val scope = rememberCoroutineScope()
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(stringResource(R.string.speech_subtitles_create), Modifier.weight(1f))
+                                        Switch(generate, { generate = it; playerPrefs.edit().putBoolean("speechSubtitlesEnabled", it).apply() })
+                                    }
+                                    if (!modelReady) {
+                                        val context = settingsContext.applicationContext
+                                        val failed = stringResource(R.string.speech_subtitles_failed)
+                                        val wifi = stringResource(R.string.speech_subtitles_wifi)
+                                        Button(onClick = {
+                                            if (progress == null) {
+                                                progress = 0f
+                                                status = null
+                                                scope.launch {
+                                                    try {
+                                                        SpeechSubtitleModel.download(context, wifiOnly = true) { value -> scope.launch { progress = value } }
+                                                        modelReady = SpeechSubtitleModel.ready(context)
+                                                    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                                                    catch (error: Exception) { status = if (error is SpeechSubtitleModel.WifiRequired) wifi else failed }
+                                                    finally { progress = null }
+                                                }
+                                            }
+                                        }, enabled = progress == null, modifier = Modifier.fillMaxWidth()) {
+                                            Text(progress?.let { stringResource(R.string.speech_subtitles_progress, (it * 100).toInt()) } ?: stringResource(R.string.speech_subtitles_download))
+                                        }
+                                    }
+                                    status?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                                    Text(stringResource(R.string.speech_subtitles_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+
                             }
                             "general" -> {
                                 val homeModeLabel = stringResource(when (model.homePageDisplayMode) {

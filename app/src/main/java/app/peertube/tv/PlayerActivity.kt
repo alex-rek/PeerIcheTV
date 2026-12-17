@@ -318,13 +318,11 @@ private fun isValidPeerTubeServer(value: String): Boolean {
         else playerPreferences.getString("subtitleTranslationLanguage", interfaceTranslationLanguage) ?: interfaceTranslationLanguage)
     }
     var subtitleTranslationEnabled by remember(url) { mutableStateOf(playerPreferences.getBoolean("subtitleTranslationEnabledByDefault", false)) }
-    var generatedEnabled by remember(url) { mutableStateOf(false) }
-    var speechModelReady by remember(context) { mutableStateOf(SpeechSubtitleModel.ready(context)) }
-    var speechModelProgress by remember(url) { mutableStateOf<Float?>(null) }
+    val speechSubtitlesEnabled = remember(url) { playerPreferences.getBoolean("speechSubtitlesEnabled", false) && SpeechSubtitles.supported }
+    var generatedEnabled by remember(url) { mutableStateOf(speechSubtitlesEnabled && SpeechSubtitleModel.ready(context)) }
     var generatedStatus by remember(url) { mutableStateOf<String?>(null) }
     var generatedCues by remember(url) { mutableStateOf<List<TranslatedCue>>(emptyList()) }
     val generatedAudioUrl = remember(speechVideo) { speechVideo?.speechAudioUrl() }
-    val speechScope = rememberCoroutineScope()
     val translatedCues = remember(url) { mutableStateListOf<TranslatedCue>() }
     val sourceSubtitleCues = remember(url) { mutableStateListOf<TranslatedCue>() }
     var translationProgress by remember(url) { mutableIntStateOf(0) }
@@ -406,7 +404,7 @@ private fun isValidPeerTubeServer(value: String): Boolean {
     }
     val controlActions = buildList {
         addAll(listOf(3, 4, 0, 1, 2))
-        if (subtitles.isNotEmpty() || generatedAudioUrl != null && SpeechSubtitles.supported) add(5)
+        if (subtitles.isNotEmpty() || speechSubtitlesEnabled) add(5)
         if (subtitles.isNotEmpty()) add(12)
         if (!channelName.isNullOrBlank()) add(6)
         if (!uuid.isNullOrBlank()) { add(7); add(11) }
@@ -457,30 +455,6 @@ private fun isValidPeerTubeServer(value: String): Boolean {
     var heldLongPressDone by remember { mutableStateOf(false) }
     // As in PeerIche: hiding subtitles only stops drawing them; the track, translation and speech keep running.
     var subtitlesShown by remember { mutableStateOf(playerPreferences.getBoolean("subtitlesShown", true)) }
-    fun toggleGenerated() {
-        if (generatedEnabled) { generatedEnabled = false; return }
-        if (!SpeechSubtitles.supported || generatedAudioUrl == null || speechModelProgress != null) return
-        if (speechModelReady) { generatedStatus = null; generatedEnabled = true; subtitlesShown = true; return }
-        speechModelProgress = 0f
-        generatedStatus = null
-        speechScope.launch {
-            try {
-                var lastPercent = -1
-                SpeechSubtitleModel.download(context, wifiOnly = true) { progress ->
-                    val percent = (progress * 100).toInt()
-                    if (percent != lastPercent) {
-                        lastPercent = percent
-                        speechScope.launch { speechModelProgress = progress }
-                    }
-                }
-                speechModelReady = SpeechSubtitleModel.ready(context)
-                if (speechModelReady) { generatedEnabled = true; subtitlesShown = true }
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) {
-                generatedStatus = context.getString(if (error is SpeechSubtitleModel.WifiRequired) R.string.speech_subtitles_wifi else R.string.speech_subtitles_failed)
-            } finally { speechModelProgress = null }
-        }
-    }
     LaunchedEffect(generatedEnabled, generatedAudioUrl, player) {
         generatedCues = emptyList()
         if (!generatedEnabled || generatedAudioUrl == null) return@LaunchedEffect
@@ -1134,7 +1108,7 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                     else -> true
                 }
             } else if (subtitlePanelOpen) {
-                val lastRow = if (generatedAudioUrl != null && SpeechSubtitles.supported) subtitles.size + 11 else subtitles.size + 10
+                val lastRow = subtitles.size + 10
                 val subtitleLanguages = listOf("auto") + subtitles.mapNotNull { it.language?.id }.distinct()
                 val translationLanguages = listOf(interfaceTranslationLanguage) + subtitleTranslationLanguageCodes().filter { it != interfaceTranslationLanguage }.sorted()
                 fun adjustCurrentSubtitleSetting(direction: Int) {
@@ -1174,7 +1148,6 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                             playerPreferences.edit().putBoolean("subtitleBackgroundEnabled", subtitleBackgroundEnabled).apply()
                             playerSurfaceView?.setSubtitleAppearance(subtitleSize, subtitleColor)
                         }
-                        subtitles.size + 11 -> toggleGenerated()
                         subtitles.size + 10 -> {
                             subtitleBackgroundOpacity = listOf(.25f, .40f, .55f, .70f, .85f).cyclicNext(subtitleBackgroundOpacity, direction)
                             playerPreferences.edit().putFloat("subtitleBackgroundOpacity", subtitleBackgroundOpacity).apply()
@@ -1422,7 +1395,7 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                     PlayerIconControl(Icons.Filled.Replay10, "Seek backward ${seekStepSeconds} seconds", stringResource(R.string.player_control_caption_back), selected = focusedControlIndex == controlActions.indexOf(0), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(0) }
                     PlayerIconControl(if (playbackActive) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playbackActive) "Pause" else "Play", stringResource(R.string.player_control_caption_play_pause), selected = focusedControlIndex == controlActions.indexOf(1), modifier = Modifier.width(PLAYER_CONTROL_WIDTH), large = true) { activateControl(1) }
                     PlayerIconControl(Icons.Filled.Forward10, "Seek forward ${seekStepSeconds} seconds", stringResource(R.string.player_control_caption_forward), selected = focusedControlIndex == controlActions.indexOf(2), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(2) }
-                    if (subtitles.isNotEmpty() || generatedAudioUrl != null && SpeechSubtitles.supported) PlayerIconControl(if (subtitlesShown && (subtitlesEnabled || subtitleTranslationEnabled || generatedEnabled)) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionOff, "Subtitles", stringResource(R.string.player_control_caption_subtitles), selected = focusedControlIndex == controlActions.indexOf(5), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(5) }
+                    if (subtitles.isNotEmpty() || speechSubtitlesEnabled) PlayerIconControl(if (subtitlesShown && (subtitlesEnabled || subtitleTranslationEnabled || generatedEnabled)) Icons.Filled.ClosedCaption else Icons.Filled.ClosedCaptionOff, "Subtitles", stringResource(R.string.player_control_caption_subtitles), selected = focusedControlIndex == controlActions.indexOf(5), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(5) }
                     if (subtitles.isNotEmpty()) PlayerIconControl(if (speechSettings.enabled) Icons.Filled.RecordVoiceOver else Icons.Filled.VoiceOverOff, "Subtitle speech", stringResource(R.string.player_control_caption_speech), selected = focusedControlIndex == controlActions.indexOf(12), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(12) }
                     if (!channelName.isNullOrBlank()) PlayerIconControl(if (isSubscribed) Icons.Filled.Check else Icons.Filled.PersonAdd, "Subscribe", stringResource(R.string.player_control_caption_subscribe), selected = focusedControlIndex == controlActions.indexOf(6), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(6) }
                     if (!uuid.isNullOrBlank()) PlayerIconControl(if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Favorite", stringResource(R.string.player_control_caption_favorite), selected = focusedControlIndex == controlActions.indexOf(7), modifier = Modifier.width(PLAYER_CONTROL_WIDTH)) { activateControl(7) }
@@ -1582,14 +1555,6 @@ private fun isValidPeerTubeServer(value: String): Boolean {
                 }
                 TextButton(onClick = { subtitleBackgroundOpacity = listOf(.25f, .40f, .55f, .70f, .85f).cyclicNext(subtitleBackgroundOpacity, 1); playerPreferences.edit().putFloat("subtitleBackgroundOpacity", subtitleBackgroundOpacity).apply(); playerSurfaceView?.setSubtitleAppearance(subtitleSize, subtitleColor) }, enabled = subtitleBackgroundEnabled, modifier = Modifier.fillMaxWidth().background(if (subtitlePanelRow == subtitles.size + 10) MaterialTheme.colorScheme.secondary.copy(alpha = .32f) else Color.Transparent, RoundedCornerShape(8.dp))) {
                     Text("${stringResource(R.string.subtitle_background_opacity)}: ${(subtitleBackgroundOpacity * 100).toInt()}%", color = if (subtitleBackgroundEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
-                }
-                if (generatedAudioUrl != null && SpeechSubtitles.supported) {
-                    TextButton(onClick = ::toggleGenerated, modifier = Modifier.fillMaxWidth().background(if (subtitlePanelRow == subtitles.size + 11) MaterialTheme.colorScheme.secondary.copy(alpha = .32f) else Color.Transparent, RoundedCornerShape(8.dp))) {
-                        Text(stringResource(R.string.speech_subtitles_create) + " · " + if (generatedEnabled) stringResource(R.string.translation_on) else if (!speechModelReady) stringResource(R.string.speech_subtitles_download) else stringResource(R.string.translation_off), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth())
-                    }
-                    speechModelProgress?.let { Text(stringResource(R.string.speech_subtitles_progress, (it * 100).toInt()), color = MaterialTheme.colorScheme.onSurface) }
-                    generatedStatus?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    Text(stringResource(R.string.speech_subtitles_hint), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(stringResource(R.string.subtitle_translation_hint), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
                 if (translationPreparing) Text(stringResource(R.string.subtitle_translation_preparing), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .75f))
