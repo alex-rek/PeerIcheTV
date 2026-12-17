@@ -266,5 +266,5 @@
     <string name="speech_subtitles_progress">Загрузка модели: %1$d%%</string>
     <string name="speech_subtitles_wifi">Для загрузки модели подключитесь к безлимитной сети.</string>
     <string name="speech_subtitles_failed">Не удалось распознать речь.</string>
-    <string name="speech_subtitles_hint">Распознавание работает на устройстве и требует дополнительных ресурсов и трафика. Доступно для записанных видео на 64-битных устройствах.</string>
+    <string name="speech_subtitles_hint">Распознавание работает на устройстве и требует дополнительных ресурсов и трафика. Доступно для записанных видео на устройствах ARM.</string>
 </resources>

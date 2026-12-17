@@ -266,5 +266,5 @@
     <string name="speech_subtitles_progress">Downloading model: %1$d%%</string>
     <string name="speech_subtitles_wifi">Connect to an unmetered network to download the speech model.</string>
     <string name="speech_subtitles_failed">Speech recognition failed. Check the model, connection and video format.</string>
-    <string name="speech_subtitles_hint">Recognizes speech on this device. Uses additional CPU and network traffic. Available on 64-bit devices for recorded videos.</string>
+    <string name="speech_subtitles_hint">Recognizes speech on this device. Uses additional CPU and network traffic. Available for recorded videos on ARM devices.</string>
 </resources>

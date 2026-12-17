@@ -41,8 +41,12 @@ private const val SPEECH_LINGER_MS = 800L
 
 internal object SpeechSubtitles {
 
-    /** The native library requires a 64-bit ARM Android runtime. */
-    val supported: Boolean = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a" && android.os.Process.is64Bit()
+    /** Match the process ABI to the native libraries packaged in the APK. */
+    val supported: Boolean = if (android.os.Process.is64Bit()) {
+        Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
+    } else {
+        Build.SUPPORTED_32_BIT_ABIS.contains("armeabi-v7a")
+    }
 }
 
 /**
