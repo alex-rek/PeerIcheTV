@@ -379,6 +379,24 @@ object ApiFactory {
     fun sepiaSearch(): SepiaSearchApi = sepiaApi ?: synchronized(this) { sepiaApi ?: retrofit("https://sepiasearch.org/").create(SepiaSearchApi::class.java).also { sepiaApi = it } }
     fun peerSeek(): PeerSeekApi = peerSeekApi ?: synchronized(this) { peerSeekApi ?: retrofit("https://peerseek.video/").create(PeerSeekApi::class.java).also { peerSeekApi = it } }
 
+    /** Download model assets from GitHub, validating each HTTPS redirect. */
+    internal fun modelHttpGet(url: String): okhttp3.Response {
+        val client = safeHttpClient.newBuilder().callTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).followRedirects(false).build()
+        var current = url
+        repeat(8) {
+            val uri = java.net.URI(current)
+            require(uri.scheme.equals("https", true) && uri.host != null && uri.userInfo == null &&
+                SafeNetworkTarget.isSafeHttpsHost(uri.host)) { "Invalid model download address" }
+            val response = client.newCall(okhttp3.Request.Builder().url(current).build()).execute()
+            if (response.code !in 300..399) return response
+            val location = response.header("Location")
+            response.close()
+            current = uri.resolve(location ?: error("Missing redirect location")).toString()
+        }
+        error("Too many model download redirects")
+    }
+
     fun safeHttpGet(url: String, range: String? = null): okhttp3.Response {
         val uri = java.net.URI(url)
         require(uri.scheme.equals("https", true) && uri.host != null && uri.userInfo == null)

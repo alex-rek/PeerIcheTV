@@ -49,6 +49,7 @@ class HomeModel : ViewModel() {
     var recentlyEndedLiveVideos by mutableStateOf<List<Video>>(emptyList())
     var isLoadingLive by mutableStateOf(false)
     private var liveLoadRequestId = 0
+    private var liveLoadJob: Job? = null
     var isSearching by mutableStateOf(false)
     var recommendations by mutableStateOf<List<Video>>(emptyList())
     var homePageVideos by mutableStateOf<List<Video>>(emptyList())
@@ -194,10 +195,9 @@ class HomeModel : ViewModel() {
     var tab by mutableStateOf("home")
     var uiLanguage by mutableStateOf("auto")
     var instances by mutableStateOf<List<PeerTubeInstance>>(emptyList())
-    val sortedInstances: List<PeerTubeInstance>
-        get() {
+    val sortedInstances: List<PeerTubeInstance> by derivedStateOf {
             val country = searchCountryCode.lowercase()
-            if (country.isBlank()) return instances
+            if (country.isBlank()) return@derivedStateOf instances
             val preferredDomains = when (country) {
                 "ru" -> setOf("ru", "su")
                 "ua" -> setOf("ua", "uk")
@@ -205,7 +205,7 @@ class HomeModel : ViewModel() {
                 "us" -> setOf("us", "com")
                 else -> setOf(country)
             }
-            return instances.withIndex().sortedWith(compareBy<IndexedValue<PeerTubeInstance>> {
+            instances.withIndex().sortedWith(compareBy<IndexedValue<PeerTubeInstance>> {
                 val host = it.value.host.lowercase().trimEnd('.')
                 if (preferredDomains.any { suffix -> host == suffix || host.endsWith(".$suffix") }) 0 else 1
             }.thenBy { it.index }).map { it.value }
@@ -217,6 +217,9 @@ class HomeModel : ViewModel() {
     val favorites = mutableStateListOf<Video>()
     val favoriteIds = mutableStateMapOf<String, Boolean>()
     val subscriptions = mutableStateListOf<VideoSubscription>()
+    private val subscriptionKeys by derivedStateOf {
+        subscriptions.mapTo(HashSet()) { "${it.name}@${it.host}".lowercase(Locale.ROOT) }
+    }
     private val localSubscriptions = mutableStateListOf<VideoSubscription>()
     val localChannelSubscriptions: List<VideoSubscription> get() = localSubscriptions.toList()
     private val serverHistoryUuids = linkedSetOf<String>()
@@ -1095,13 +1098,13 @@ class HomeModel : ViewModel() {
         val channel = video.channel
         val name = channel?.name?.takeIf(String::isNotBlank) ?: video.account?.name?.takeIf(String::isNotBlank) ?: return
         val host = channel?.host?.takeIf(String::isNotBlank) ?: video.account?.host?.takeIf(String::isNotBlank) ?: video.host?.takeIf(String::isNotBlank) ?: video.sourceServer(server).removePrefix("https://").removePrefix("http://")
-        val existing = subscriptions.any { "${it.name}@${it.host}".equals("$name@$host", ignoreCase = true) }
+        val existing = "$name@$host".lowercase(Locale.ROOT) in subscriptionKeys
         changeSubscription(VideoSubscription(name, host, channel?.displayName ?: video.account?.displayName ?: name), !existing)
     }
     fun isSubscribed(video: Video): Boolean {
         val name = video.channel?.name ?: video.account?.name ?: return false
         val host = video.channel?.host ?: video.account?.host ?: video.host ?: video.sourceServer(server).removePrefix("https://").removePrefix("http://")
-        return subscriptions.any { "${it.name}@${it.host}".equals("$name@$host", ignoreCase = true) }
+        return "$name@$host".lowercase(Locale.ROOT) in subscriptionKeys
     }
     fun loadSubscriptions() {
         viewModelScope.launch {
@@ -1151,7 +1154,7 @@ class HomeModel : ViewModel() {
             error = null
             val semaphore = kotlinx.coroutines.sync.Semaphore(4)
             val failures = java.util.concurrent.ConcurrentLinkedQueue<String>()
-            val results = subscriptions.map { followed -> async {
+            val results = subscriptions.toList().chunked(16).flatMap { batch -> batch.map { followed -> async {
                 semaphore.withPermit {
                     val name = followed.name?.trim().orEmpty()
                     val host = followed.host?.trim()?.removePrefix("https://")?.removePrefix("http://")?.substringBefore('/')?.trimEnd('.').orEmpty()
@@ -1175,7 +1178,7 @@ class HomeModel : ViewModel() {
                         }
                     }
                 }
-            } }.awaitAll().flatten().distinctBy { it.uuid }
+            } }.awaitAll().flatten() }.distinctBy { it.uuid }
             subscriptionVideos = results
             if (results.isEmpty() && failures.isNotEmpty()) error = message(R.string.error_subscriptions, failures.joinToString("; "))
         }
@@ -1231,7 +1234,8 @@ class HomeModel : ViewModel() {
     }
     fun loadLive() {
         val requestId = ++liveLoadRequestId
-        viewModelScope.launch {
+        liveLoadJob?.cancel()
+        liveLoadJob = viewModelScope.launch {
             isLoadingLive = true
             try {
                 error = null
@@ -1250,7 +1254,7 @@ class HomeModel : ViewModel() {
                 // here used to serialize with hundreds of recent-video/session checks before the
                 // screen could show anything.
                 if (requestId == liveLoadRequestId) liveVideos = results
-                viewModelScope.launch {
+                launch {
                     val nowMillis = System.currentTimeMillis()
                     val cutoffMillis = nowMillis - 24 * 60 * 60 * 1000L
                     // Recently ended replays are supplemental; keep this bounded and off the
@@ -1310,7 +1314,7 @@ class HomeModel : ViewModel() {
                 }
                 providers[SearchSource.FEDERATED] = { req ->
                     val host = URI(req.activeServer).host ?: error("Invalid active PeerTube server")
-                    require(SafeNetworkTarget.isSafeHttpsHost(host)) { "Active PeerTube server address is not public" }
+                    require(withContext(kotlinx.coroutines.Dispatchers.IO) { SafeNetworkTarget.isSafeHttpsHost(host) }) { "Active PeerTube server address is not public" }
                     val result = ApiFactory.create("https://$host").searchVideos(req.query, req.page * req.pageSize, req.pageSize, req.sort.takeUnless { it == "availability" } ?: "-match", if (req.includeSensitive) "both" else "false")
                     SearchBatch(result.data, result.total, (req.page + 1).takeIf { (req.page + 1) * req.pageSize < result.total })
                 }
@@ -1322,10 +1326,19 @@ class HomeModel : ViewModel() {
                     )
                     val preferred = (listOf(req.activeServer) + knownServers.map { "https://${it.host}" })
                         .distinct().take(5)
-                    val attempts = preferred.mapNotNull { url ->
-                        val host = runCatching { URI(url).host }.getOrNull() ?: return@mapNotNull null
-                        if (!withContext(kotlinx.coroutines.Dispatchers.IO) { SafeNetworkTarget.isSafeHttpsHost(host) }) return@mapNotNull null
-                        runCatching { ApiFactory.create("https://$host").searchVideos(req.query, req.page * req.pageSize, req.pageSize, req.sort.takeUnless { it == "availability" } ?: "-match", if (req.includeSensitive) "both" else "false").data }
+                    val attempts = kotlinx.coroutines.coroutineScope {
+                        val permits = kotlinx.coroutines.sync.Semaphore(3)
+                        preferred.mapNotNull { url ->
+                            val host = runCatching { URI(url).host }.getOrNull() ?: return@mapNotNull null
+                            async {
+                                permits.withPermit {
+                                    if (!withContext(kotlinx.coroutines.Dispatchers.IO) { SafeNetworkTarget.isSafeHttpsHost(host) }) null
+                                    else runCatchingCancellable {
+                                        ApiFactory.create("https://$host").searchVideos(req.query, req.page * req.pageSize, req.pageSize, req.sort.takeUnless { it == "availability" } ?: "-match", if (req.includeSensitive) "both" else "false").data
+                                    }
+                                }
+                            }
+                        }.awaitAll().filterNotNull()
                     }
                     if (attempts.isEmpty() || attempts.all { it.isFailure }) error("No known PeerTube server could be reached")
                     val found = attempts.mapNotNull { it.getOrNull() }.flatten()
@@ -1496,7 +1509,7 @@ class HomeModel : ViewModel() {
         if (subscriptions.isEmpty()) return emptyList()
         val semaphore = kotlinx.coroutines.sync.Semaphore(4)
         return kotlinx.coroutines.coroutineScope {
-            subscriptions.map { followed -> async {
+            subscriptions.toList().chunked(16).flatMap { batch -> batch.map { followed -> async {
                 semaphore.withPermit {
                     val name = followed.name.trim()
                     val host = followed.host.trim().removePrefix("https://").removePrefix("http://").substringBefore('/').trimEnd('.')
@@ -1511,7 +1524,7 @@ class HomeModel : ViewModel() {
                         } }.getOrDefault(emptyList())
                     }
                 }
-            } }.awaitAll().flatten().distinctBy { it.uuid }
+            } }.awaitAll().flatten() }.distinctBy { it.uuid }
         }
     }
 

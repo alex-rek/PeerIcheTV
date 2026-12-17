@@ -13,6 +13,7 @@ class ServerDiscoveryJobService : JobService() {
     private var jobScope: CoroutineScope? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
+        jobScope?.cancel()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         jobScope = scope
         scope.launch {
@@ -28,15 +29,22 @@ class ServerDiscoveryJobService : JobService() {
                 logFailure("Scheduled server discovery failed", error)
                 // A transient directory or federation failure is retried at the next scheduled interval.
             } finally {
-                jobFinished(params, false)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    if (jobScope === scope) {
+                        jobScope = null
+                        scope.cancel()
+                        jobFinished(params, false)
+                    }
+                }
             }
         }
         return true
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
-        jobScope?.cancel()
+        val scope = jobScope
         jobScope = null
+        scope?.cancel()
         return true
     }
 }

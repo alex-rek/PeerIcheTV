@@ -261,4 +261,10 @@
     <string name="cache_help">Video thumbnails and temporary files. Clearing does not affect accounts, settings, history or favorites.</string>
     <string name="cache_system_size">By Android: %1$s</string>
     <string name="translation_models_size">Translation models: %1$s, languages: %2$d (keeps up to %3$d)</string>
+    <string name="speech_subtitles_create">Generate subtitles from speech</string>
+    <string name="speech_subtitles_download">Download model</string>
+    <string name="speech_subtitles_progress">Downloading model: %1$d%%</string>
+    <string name="speech_subtitles_wifi">Connect to an unmetered network to download the speech model.</string>
+    <string name="speech_subtitles_failed">Speech recognition failed. Check the model, connection and video format.</string>
+    <string name="speech_subtitles_hint">Recognizes speech on this device. Uses additional CPU and network traffic. Available on 64-bit devices for recorded videos.</string>
 </resources>

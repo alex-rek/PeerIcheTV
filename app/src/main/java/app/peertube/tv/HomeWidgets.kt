@@ -43,8 +43,14 @@ import java.text.SimpleDateFormat
         }
     }
     val locale = currentLocale()
-    Text(java.text.SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", locale).format(java.util.Date(now)), style = MaterialTheme.typography.headlineSmall)
-    Text(java.text.SimpleDateFormat("EEE, d MMM", locale).format(java.util.Date(now)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val timeFormat = remember(is24Hour, locale) { SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm a", locale) }
+    val dateFormat = remember(locale) { SimpleDateFormat("EEE, d MMM", locale) }
+    val formatted = remember(now, timeFormat, dateFormat) {
+        val date = java.util.Date(now)
+        timeFormat.format(date) to dateFormat.format(date)
+    }
+    Text(formatted.first, style = MaterialTheme.typography.headlineSmall)
+    Text(formatted.second, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** The UI locale as an observable composition value, so text recomposes when the app language changes. */

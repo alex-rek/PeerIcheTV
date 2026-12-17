@@ -10,3 +10,7 @@
 -keep class com.google.mlkit.nl.translate.NaturalLanguageTranslateRegistrar { *; }
 -keep class com.google.mlkit.nl.languageid.internal.LanguageIdRegistrar { *; }
 -keep class com.google.mlkit.nl.languageid.bundled.internal.ThickLanguageIdRegistrar { *; }
+
+# JNI creates Sherpa result and configuration objects by name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class app.peertube.tv.TranslatedCue { *; }

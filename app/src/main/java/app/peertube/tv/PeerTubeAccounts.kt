@@ -97,8 +97,19 @@ private class PeerTubeAccountTransport(private val client: () -> OkHttpClient) {
         .url(accountServerOrigin(server) + path).header("Accept", "application/json").apply { if (token != null) header("Authorization", "Bearer $token") }
     private suspend fun execute(request: Request, empty: Boolean = false): JsonObject = withContext(Dispatchers.IO) {
         client().newCall(request).execute().use { response ->
-            val text = response.body?.string().orEmpty().take(1_048_577)
-            if (text.length > 1_048_576) throw AccountAuthFailure("invalid_response")
+            val body = response.body
+            if (body.contentLength() > 1_048_576) throw AccountAuthFailure("invalid_response")
+            val bytes = java.io.ByteArrayOutputStream()
+            body.byteStream().use { input ->
+                val buffer = ByteArray(8192)
+                while (bytes.size() <= 1_048_576) {
+                    val count = input.read(buffer, 0, minOf(buffer.size, 1_048_577 - bytes.size()))
+                    if (count < 0) break
+                    bytes.write(buffer, 0, count)
+                }
+            }
+            if (bytes.size() > 1_048_576) throw AccountAuthFailure("invalid_response")
+            val text = bytes.toString(Charsets.UTF_8.name())
             val json = runCatching { gson.fromJson(text, JsonObject::class.java) }.getOrNull()
             if (!response.isSuccessful) {
                 val code = runCatching { json?.get("code")?.asString ?: json?.get("error")?.asString }.getOrNull().orEmpty()

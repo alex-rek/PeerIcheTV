@@ -26,3 +26,6 @@ secrets.properties
 Thumbs.db
 *.swp
 *.iml
+
+# Downloaded native speech library
+/app/libs/sherpa-onnx-*.aar

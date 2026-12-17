@@ -276,11 +276,16 @@ import java.util.Locale
         if (m.tab == "playlists" || m.tab == "watch_later" || m.tab == "user_playlist") WatchLater.requestSync()
         if (m.tab == "history") m.loadHistory()
         if (m.tab == "live") {
-            m.loadLive()
-            while (true) {
-                kotlinx.coroutines.delay(60_000)
+            suspend fun refreshWhileVisible() {
                 m.loadLive()
+                while (true) {
+                    kotlinx.coroutines.delay(60_000)
+                    m.loadLive()
+                }
             }
+            val lifecycle = lifecycleOwner?.lifecycle
+            if (lifecycle != null) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { refreshWhileVisible() }
+            else refreshWhileVisible()
         }
     }
     val speechLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

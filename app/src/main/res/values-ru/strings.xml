@@ -261,4 +261,10 @@
     <string name="cache_help">Обложки видео и временные файлы. Очистка не затрагивает аккаунты, настройки, историю и избранное.</string>
     <string name="cache_system_size">По данным Android: %1$s</string>
     <string name="translation_models_size">Модели перевода: %1$s, языков: %2$d (хранится до %3$d)</string>
+    <string name="speech_subtitles_create">Создать субтитры из речи</string>
+    <string name="speech_subtitles_download">Загрузить модель</string>
+    <string name="speech_subtitles_progress">Загрузка модели: %1$d%%</string>
+    <string name="speech_subtitles_wifi">Для загрузки модели подключитесь к безлимитной сети.</string>
+    <string name="speech_subtitles_failed">Не удалось распознать речь.</string>
+    <string name="speech_subtitles_hint">Распознавание работает на устройстве и требует дополнительных ресурсов и трафика. Доступно для записанных видео на 64-битных устройствах.</string>
 </resources>
